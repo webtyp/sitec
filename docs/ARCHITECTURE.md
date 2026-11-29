@@ -183,6 +183,7 @@ In release builds (`ModeRelease`), `sitec` executes a pure finalization pass (`f
    - Searches every `text/javascript` artifact for each line of that value (a PEM key's newlines are `\n` escapes in a JS string), skipping the `-----BEGIN …-----` armor and values shorter than 8 characters (logged by key).
    - A match fails the release naming the file and the `Key`, never the value. A production value lives only in the destination's store, which cannot be read back, so this pass never sees it: there the rule of the skill **secrets** is the only defense.
    - No keyring on the machine (a CI runner without D-Bus) is logged once; only environment values are searched.
+5. **No source maps**: goesm writes none, and the released scripts name none (`sourceMappingURL`); `tests/build_release_script_test.go` keeps it so, since a map would ship the Go source.
 
 ### Development vs. Release behavior
 
