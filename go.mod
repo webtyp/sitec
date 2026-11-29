@@ -9,7 +9,7 @@ require (
 	webtyp.com/dom v0.13.34
 	webtyp.com/fmt v1.0.4
 	webtyp.com/font v0.0.5
-	webtyp.com/goesm v0.1.2
+	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.34
 	webtyp.com/image v0.1.16
 	webtyp.com/js v0.1.8
