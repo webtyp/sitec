@@ -5,6 +5,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"sort"
 	"strings"
 
 	"webtyp.com/fmt"
@@ -152,7 +154,14 @@ const (
 	msgWasmRuntimeRequired = "sitec: WasmBuildOptions needs Runtime: js.RuntimeTinyGo or js.RuntimeGo"
 	msgGoHasNoWasmSIMD     = "sitec: SIMD needs TinyGo: Go has no WebAssembly SIMD"
 	msgBrowserEncodingJSON = "sitec: the browser code imports encoding/json (use webtyp.com/json); imported by:"
+	msgBrowserServerOnly   = "sitec: the browser code imports a server-only package"
+	msgImportedBy          = "imported by:"
 )
+
+// serverOnly are the standard library packages every server library reaches
+// (sockets, SQL drivers, processes) and no browser code needs: a browser
+// graph that holds one of them is pulling a server library into the page.
+var serverOnly = []string{"net", "net/http", "database/sql", "os/exec"}
 
 // langPreload loads the webtyp-lang dictionary the page's meta names before
 // the module runs.
@@ -175,22 +184,83 @@ func BrowserScript(module []byte) *js.Script {
 }
 
 // BuildESModule compiles the Go main package in pkgDir into one minified ES
-// Module with goesm. The page (web/browser) and the edge (web/edge) ship it.
-// The module starts with the license notice of goesm and Go (/*! */), which
-// the minifier keeps.
+// Module with goesm. The edge (web/edge) ships it; the page uses
+// BuildBrowserModule. The module starts with the license notice of goesm and
+// Go (/*! */), which the minifier keeps.
 func BuildESModule(pkgDir string) ([]byte, error) {
+	res, err := buildModule(pkgDir)
+	if err != nil {
+		return nil, err
+	}
+	return minifyModule(res.JS)
+}
+
+// BuildBrowserModule is BuildESModule for the page (web/browser): it also
+// fails when the browser graph reaches a server-only package (net, net/http,
+// database/sql, os/exec), naming the library that brings it, so no server
+// library needs a build tag to stay out of the page.
+func BuildBrowserModule(pkgDir string) ([]byte, error) {
+	res, err := buildModule(pkgDir)
+	if err != nil {
+		return nil, err
+	}
+	for _, pkg := range serverOnly {
+		if by := importers(res.ImportedBy, pkg); len(by) > 0 {
+			return nil, fmt.Err(msgBrowserServerOnly, pkg, msgImportedBy, strings.Join(by, ", "))
+		}
+	}
+	return minifyModule(res.JS)
+}
+
+func buildModule(pkgDir string) (*goesm.Result, error) {
 	res, err := goesm.Build(goesm.Options{Dir: pkgDir, ShortNames: true})
 	if err != nil {
 		return nil, fmt.Err("goesm: ", err)
 	}
-	// The browser decodes with webtyp.com/json: encoding/json brings reflect
-	// and the standard library's decoder into the page.
-	if by := res.ImportedBy["encoding/json"]; len(by) > 0 {
+	// The browser and the edge decode with webtyp.com/json: encoding/json
+	// brings reflect and the standard library's decoder into the module.
+	if by := importers(res.ImportedBy, "encoding/json"); len(by) > 0 {
 		return nil, fmt.Err(msgBrowserEncodingJSON, strings.Join(by, ", "))
 	}
+	return res, nil
+}
+
+func minifyModule(code []byte) ([]byte, error) {
 	var b bytes.Buffer
-	if err := jsmin.Minify(minify.New(), &b, bytes.NewReader(res.JS), nil); err != nil {
+	if err := jsmin.Minify(minify.New(), &b, bytes.NewReader(code), nil); err != nil {
 		return nil, fmt.Err("minify goesm module: ", err)
 	}
 	return b.Bytes(), nil
+}
+
+// importers walks up from pkg through the standard library and returns the
+// first packages outside it that import it (net is imported by net/http, the
+// error names the library that imports net/http).
+func importers(importedBy map[string][]string, pkg string) []string {
+	var out []string
+	seen := []string{pkg}
+	queue := []string{pkg}
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		for _, by := range importedBy[cur] {
+			if slices.Contains(seen, by) {
+				continue
+			}
+			seen = append(seen, by)
+			if isStdlib(by) {
+				queue = append(queue, by)
+				continue
+			}
+			out = append(out, by)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// isStdlib: standard library import paths have no dot in their first element.
+func isStdlib(path string) bool {
+	first, _, _ := strings.Cut(path, "/")
+	return !strings.Contains(first, ".")
 }

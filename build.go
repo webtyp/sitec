@@ -409,7 +409,7 @@ func buildPipeline(cfg BuildConfig, minify bool) (*Output, error) {
 
 	browserDir := filepath.Join(root, filepath.Dir(filepath.FromSlash(defaultBrowserEntry)))
 	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(defaultBrowserEntry))); err == nil {
-		module, err := BuildESModule(browserDir)
+		module, err := BuildBrowserModule(browserDir)
 		if err != nil {
 			return nil, err
 		}
