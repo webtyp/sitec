@@ -178,6 +178,11 @@ In release builds (`ModeRelease`), `sitec` executes a pure finalization pass (`f
    - Constructs the precache manifest (`pwa.Asset` list with exact URLs and content hashes) from all finalized shell artifacts.
    - Invokes `app.ServiceWorker` from `webtyp.com/pwa` to generate `sw.js`.
    - *Note:* The service worker precaches the final content-hashed asset URLs, ensuring that cached resources never become stale or out of sync with HTML markup.
+4. **Secret values in the scripts** (`secrets.go`, when the project has `config/deploy.go`):
+   - For each `deploy.Secret` the plan declares, reads the value this machine holds: an environment variable named as the `Key` (a CI job receives its secrets that way), else the project's keyring (`keyring/auto.OpenForModule`, each person's development values).
+   - Searches every `text/javascript` artifact for each line of that value (a PEM key's newlines are `\n` escapes in a JS string), skipping the `-----BEGIN …-----` armor and values shorter than 8 characters (logged by key).
+   - A match fails the release naming the file and the `Key`, never the value. A production value lives only in the destination's store, which cannot be read back, so this pass never sees it: there the rule of the skill **secrets** is the only defense.
+   - No keyring on the machine (a CI runner without D-Bus) is logged once; only environment values are searched.
 
 ### Development vs. Release behavior
 

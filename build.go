@@ -468,6 +468,9 @@ func buildPipeline(cfg BuildConfig, minify bool) (*Output, error) {
 		if err != nil {
 			return nil, err
 		}
+		if err := checkSecretsInScripts(root, arts, c.Logger); err != nil {
+			return nil, err
+		}
 		out.arts = arts
 	}
 

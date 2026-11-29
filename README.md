@@ -76,7 +76,7 @@ func (a *App) PWA() pwa.Config {
 }
 ```
 
-En builds de producción (`ModeRelease`), `sitec` emite automáticamente `manifest.webmanifest`, inyecta los tags `<head>` y el script de registro del service worker, renombra los activos con su hash de contenido (`style.3f9a1c2b.css`) y genera `sw.js` con el manifiesto de precaché completo. En desarrollo (`ModeDev`), mantiene nombres fijos sin service worker.
+En builds de producción (`ModeRelease`), `sitec` emite automáticamente `manifest.webmanifest`, inyecta los tags `<head>` y el script de registro del service worker, renombra los activos con su hash de contenido (`style.3f9a1c2b.css`) y genera `sw.js` con el manifiesto de precaché completo. Además falla si algún `.js` contiene el valor de un secreto que `config/deploy.go` declara (leído de la variable de entorno con ese `Key` o del keyring del proyecto), nombrando el `Key`, nunca el valor. En desarrollo (`ModeDev`), mantiene nombres fijos sin service worker.
 
 ## Artefactos pesados
 
