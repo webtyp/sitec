@@ -119,3 +119,35 @@ func TestSitec_KeepsLazyWasmWorkers(t *testing.T) {
 		}
 	}
 }
+
+func TestSitec_PreservesMathTruncInESModule(t *testing.T) {
+	env := setupTestEnv("esm_preserves_math_trunc", t)
+	am := env.AssetsHandler
+
+	// goesm relies on Math.trunc for float64->int64 (BigInt), and script.js goes through the JS minifier.
+	// A minifier that rewrites Math.trunc(e) to e|0 truncates timestamps to 32 bits (1970-01-07).
+	const src = "export function floatToBig(e){return BigInt(Math.trunc(e));}"
+	if err := am.RegisterComponents(esmModuleProvider{
+		scripts: []*js.Script{{Name: "", Content: src, Module: true}},
+	}); err != nil {
+		t.Fatalf("RegisterComponents failed: %v", err)
+	}
+	if err := am.RouteExtractedAssets(nil); err != nil {
+		t.Fatalf("RouteExtractedAssets failed: %v", err)
+	}
+	if err := am.FlushToDisk(); err != nil {
+		t.Fatalf("FlushToDisk failed: %v", err)
+	}
+
+	gotBytes, err := os.ReadFile(filepath.Join(env.OutDir, "script.js"))
+	if err != nil {
+		t.Fatalf("reading script.js: %v", err)
+	}
+	got := string(gotBytes)
+	if !strings.Contains(got, "BigInt(Math.trunc(e))") {
+		t.Fatalf("expected Math.trunc to be preserved in ES module, got:\n%s", got)
+	}
+	if strings.Contains(got, "e|0") {
+		t.Fatalf("the minifier corrupted Math.trunc(e) into 32-bit e|0:\n%s", got)
+	}
+}

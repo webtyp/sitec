@@ -1,30 +1,34 @@
 module webtyp.com/sitec
 
-go 1.26.8
+go 1.27.4
 
 require (
-	github.com/tdewolff/minify/v2 v2.24.8
 	webtyp.com/artifacts v0.1.1
 	webtyp.com/css v0.4.30
 	webtyp.com/dom v0.13.34
 	webtyp.com/fmt v1.0.4
 	webtyp.com/font v0.0.5
+	webtyp.com/goesm v0.1.0
 	webtyp.com/html v0.0.34
 	webtyp.com/image v0.1.16
 	webtyp.com/js v0.1.8
 	webtyp.com/lang v0.1.22
+	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
 	webtyp.com/router v0.5.9
 	webtyp.com/svg v0.3.43
-	webtyp.com/tinygo v1.0.1
+	webtyp.com/tinygo v1.0.2
 )
 
 require (
 	github.com/HugoSmits86/nativewebp v1.2.1 // indirect
 	github.com/disintegration/imaging v1.6.2 // indirect
-	github.com/tdewolff/parse/v2 v2.8.5 // indirect
+	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	golang.org/x/image v0.45.0 // indirect
+	golang.org/x/mod v0.41.0 // indirect
+	golang.org/x/sync v0.23.0 // indirect
+	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect

@@ -1,20 +1,24 @@
 package sitec
 
 import (
+	"bytes"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 
 	"webtyp.com/fmt"
+	"webtyp.com/goesm"
 	"webtyp.com/js"
+	"webtyp.com/minify/v2"
+	jsmin "webtyp.com/minify/v2/js"
 	"webtyp.com/pwa"
 	"webtyp.com/tinygo"
 )
 
 // defaultBrowserEntry is the browser main, relative to the project root: one
 // main per folder, the folder is the binary. It always compiles to an ES Module
-// with goesm (buildBrowserModule); WebAssembly is only for Web Workers and the edge.
+// with goesm (BuildESModule); WebAssembly is only for Web Workers and the edge.
 const defaultBrowserEntry = "web/browser/main.go"
 
 // browserBuildTag is the destination tag of the browser binary (reach.go probes it).
@@ -147,72 +151,46 @@ const (
 	msgWasmOptionsRequired = "sitec: WasmBuildOptions needs Package and OutputName"
 	msgWasmRuntimeRequired = "sitec: WasmBuildOptions needs Runtime: js.RuntimeTinyGo or js.RuntimeGo"
 	msgGoHasNoWasmSIMD     = "sitec: SIMD needs TinyGo: Go has no WebAssembly SIMD"
+	msgBrowserEncodingJSON = "sitec: the browser code imports encoding/json (use webtyp.com/json); imported by:"
 )
 
-// buildBrowserModule compiles web/browser (pkgDir) with goesm to one ES Module.
-func buildBrowserModule(pkgDir string) ([]byte, error) {
-	tmpDir, err := os.MkdirTemp("", "sitec-goesm-*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(tmpDir)
+// langPreload loads the webtyp-lang dictionary the page's meta names before
+// the module runs.
+const langPreload = "const __wtLangMeta=document.querySelector('meta[name=\"webtyp-lang\"]');if(__wtLangMeta&&__wtLangMeta.content){try{const __r=await fetch(__wtLangMeta.content);if(__r.ok)self.__webtypLang=await __r.json();}catch{}}\n"
 
-	cmd := execCommand("goesm", "build", "-minify", "-o", tmpDir, ".")
-	cmd.Dir = pkgDir
-	env := os.Environ()
-	if go127 := findSitecGo127Toolchain(); go127 != "" {
-		env = sitecEnvOverride(env, "GOROOT", go127)
-		env = sitecEnvOverride(env, "PATH", filepath.Join(go127, "bin")+string(os.PathListSeparator)+os.Getenv("PATH"))
-	}
-	cmd.Env = env
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return nil, fmt.Err("goesm compilation failed: ", string(out), err)
-	}
-
-	entries, err := os.ReadDir(tmpDir)
-	if err != nil {
-		return nil, err
-	}
-	var binary []byte
-	for _, e := range entries {
-		if !e.IsDir() && strings.HasSuffix(e.Name(), ".js") {
-			binary, err = os.ReadFile(filepath.Join(tmpDir, e.Name()))
-			if err != nil {
-				return nil, err
-			}
-			break
+// BrowserScript is the one <script type="module"> the page ships: the
+// license notice the module opens with (/*! */, see BuildESModule), the
+// webtyp-lang dictionary preload, then the rest of the module, so everything
+// is one SRI-verified script under a strict CSP and the notice stays its
+// first line.
+func BrowserScript(module []byte) *js.Script {
+	code := string(module)
+	notice := ""
+	if strings.HasPrefix(code, "/*!") {
+		if end := strings.Index(code, "*/"); end >= 0 {
+			notice, code = code[:end+2]+"\n", strings.TrimPrefix(code[end+2:], "\n")
 		}
 	}
-	if len(binary) == 0 {
-		return nil, fmt.Err("goesm produced no .js output")
-	}
-	return binary, nil
+	return &js.Script{Content: notice + langPreload + code, Module: true}
 }
 
-func findSitecGo127Toolchain() string {
-	gopath := os.Getenv("GOPATH")
-	if gopath == "" {
-		if home, err := os.UserHomeDir(); err == nil {
-			gopath = filepath.Join(home, "go")
-		}
+// BuildESModule compiles the Go main package in pkgDir into one minified ES
+// Module with goesm. The page (web/browser) and the edge (web/edge) ship it.
+// The module starts with the license notice of goesm and Go (/*! */), which
+// the minifier keeps.
+func BuildESModule(pkgDir string) ([]byte, error) {
+	res, err := goesm.Build(goesm.Options{Dir: pkgDir, ShortNames: true})
+	if err != nil {
+		return nil, fmt.Err("goesm: ", err)
 	}
-	if gopath == "" {
-		return ""
+	// The browser decodes with webtyp.com/json: encoding/json brings reflect
+	// and the standard library's decoder into the page.
+	if by := res.ImportedBy["encoding/json"]; len(by) > 0 {
+		return nil, fmt.Err(msgBrowserEncodingJSON, strings.Join(by, ", "))
 	}
-	matches, _ := filepath.Glob(filepath.Join(gopath, "pkg", "mod", "golang.org", "toolchain*1.27*"))
-	if len(matches) == 0 {
-		return ""
+	var b bytes.Buffer
+	if err := jsmin.Minify(minify.New(), &b, bytes.NewReader(res.JS), nil); err != nil {
+		return nil, fmt.Err("minify goesm module: ", err)
 	}
-	return matches[len(matches)-1]
-}
-
-func sitecEnvOverride(env []string, key, val string) []string {
-	prefix := key + "="
-	out := make([]string, 0, len(env)+1)
-	for _, e := range env {
-		if !strings.HasPrefix(e, prefix) {
-			out = append(out, e)
-		}
-	}
-	return append(out, prefix+val)
+	return b.Bytes(), nil
 }

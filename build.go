@@ -8,8 +8,8 @@ import (
 
 	"webtyp.com/artifacts"
 	"webtyp.com/fmt"
-	"webtyp.com/js"
 	"webtyp.com/image/min"
+	"webtyp.com/js"
 	"webtyp.com/router/routescan"
 )
 
@@ -409,14 +409,11 @@ func buildPipeline(cfg BuildConfig, minify bool) (*Output, error) {
 
 	browserDir := filepath.Join(root, filepath.Dir(filepath.FromSlash(defaultBrowserEntry)))
 	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(defaultBrowserEntry))); err == nil {
-		module, err := buildBrowserModule(browserDir)
+		module, err := BuildESModule(browserDir)
 		if err != nil {
 			return nil, err
 		}
-		// Prepend webtyp-lang preload before the already-minified goesm ES module so
-		// everything ships in one SRI-verified <script type="module"> under strict CSP.
-		preload := "const __wtLangMeta=document.querySelector('meta[name=\"webtyp-lang\"]');if(__wtLangMeta&&__wtLangMeta.content){try{const __r=await fetch(__wtLangMeta.content);if(__r.ok)self.__webtypLang=await __r.json();}catch{}}\n"
-		if err := c.UpdateSSRModule("bootstrap", "", []*js.Script{{Name: "", Content: preload + string(module), Module: true}}, "", nil); err != nil {
+		if err := c.UpdateSSRModule("bootstrap", "", []*js.Script{BrowserScript(module)}, "", nil); err != nil {
 			return nil, err
 		}
 	}

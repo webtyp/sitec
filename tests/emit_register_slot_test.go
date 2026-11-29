@@ -40,13 +40,13 @@ func TestUpdateContentInSlot_NewEntriesInsertSortedByPath(t *testing.T) {
 	c := sitec.NewCompiler(&sitec.Config{OutputDir: t.TempDir()})
 
 	// Arrival order deliberately NOT sorted: zeta, then alpha, then beta.
-	if err := c.UpdateSSRModuleInSlot("zeta", ".z{}", nil, "", nil, "middle"); err != nil {
+	if err := c.UpdateSSRModuleInSlot("zeta", ".z{color:red}", nil, "", nil, "middle"); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.UpdateSSRModuleInSlot("alpha", ".a{}", nil, "", nil, "middle"); err != nil {
+	if err := c.UpdateSSRModuleInSlot("alpha", ".a{color:red}", nil, "", nil, "middle"); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.UpdateSSRModuleInSlot("beta", ".b{}", nil, "", nil, "middle"); err != nil {
+	if err := c.UpdateSSRModuleInSlot("beta", ".b{color:red}", nil, "", nil, "middle"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -57,10 +57,10 @@ func TestUpdateContentInSlot_NewEntriesInsertSortedByPath(t *testing.T) {
 	got := string(css)
 
 	// Since we minified, the spaces might be removed, so let's check exact substring order.
-	// We expect the rules to be sorted alphabetically by ModuleName: alpha (.a{}), beta (.b{}), zeta (.z{}).
-	idxA := strings.Index(got, ".a{}")
-	idxB := strings.Index(got, ".b{}")
-	idxZ := strings.Index(got, ".z{}")
+	// We expect the rules to be sorted alphabetically by ModuleName: alpha (.a), beta (.b), zeta (.z).
+	idxA := strings.Index(got, ".a{color:red}")
+	idxB := strings.Index(got, ".b{color:red}")
+	idxZ := strings.Index(got, ".z{color:red}")
 
 	if idxA == -1 || idxB == -1 || idxZ == -1 {
 		t.Fatalf("one or more expected CSS classes not found in: %q", got)

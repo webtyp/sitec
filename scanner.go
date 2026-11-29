@@ -157,8 +157,8 @@ func (s *scanner) scanFile(path string) (fileFeatures, error) {
 }
 
 type packageFeatures struct {
-	PkgName         string
-	Imports         map[string]bool
+	PkgName string
+	Imports map[string]bool
 	// ProducerImports is the union of the imports of the files that declare
 	// at least one producer: exactly the files the generated extractor compiles.
 	ProducerImports map[string]bool

@@ -2,12 +2,12 @@ package sitec
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"webtyp.com/css"
 	"webtyp.com/js"
 	"webtyp.com/svg/sprite"
-	"slices"
 )
 
 type rootCssProvider interface{ RootCSS() *css.Stylesheet }
@@ -142,7 +142,7 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 		}
 	}
 
-		if bundledJS != "" {
+	if bundledJS != "" {
 		c.mainJsHandler.UpdateContentInSlot(name, "write", &ContentFile{Path: name, Content: []byte(bundledJS)}, slot)
 	}
 

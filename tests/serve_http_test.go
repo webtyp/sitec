@@ -23,7 +23,7 @@ func TestRegisterRoutes(t *testing.T) {
 		if err := am.NewFileEvent("test.js", ".js", setup.createTempFile("test.js", "var a=1;"), "create"); err != nil {
 			t.Fatalf("Error processing JS creation: %v", err)
 		}
-		if err := am.NewFileEvent("test.css", ".css", setup.createTempFile("test.css", "body{}"), "create"); err != nil {
+		if err := am.NewFileEvent("test.css", ".css", setup.createTempFile("test.css", "body{color:red}"), "create"); err != nil {
 			t.Fatalf("Error processing CSS creation: %v", err)
 		}
 
@@ -32,8 +32,8 @@ func TestRegisterRoutes(t *testing.T) {
 		// Invoke GET /style.css and GET /script.js to verify actual bytes served
 		ctxCSS := &mock.Context{InPath: "/style.css", InMethod: "GET"}
 		r.Invoke("GET", "/style.css", ctxCSS)
-		if !strings.Contains(string(ctxCSS.ResponseBody()), "body{}") {
-			t.Errorf("expected body{} in CSS response, got %q", string(ctxCSS.ResponseBody()))
+		if !strings.Contains(string(ctxCSS.ResponseBody()), "body{color:red}") {
+			t.Errorf("expected body{color:red} in CSS response, got %q", string(ctxCSS.ResponseBody()))
 		}
 
 		ctxJS := &mock.Context{InPath: "/script.js", InMethod: "GET"}

@@ -83,7 +83,6 @@ func (e *Extractor) discoverer() modfind.Discoverer {
 	return e.finder
 }
 
-
 func (e *Extractor) SetAssetLibraries(libs []string) {
 	e.mu.Lock()
 	defer e.mu.Unlock()

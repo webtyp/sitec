@@ -8,7 +8,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/tdewolff/minify/v2"
+	"webtyp.com/minify/v2"
 )
 
 // This file lives at the module root, not under tests/, DELIBERATELY: every

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/tdewolff/minify/v2"
+	"webtyp.com/minify/v2"
 )
 
 // represents a file handler for processing and minifying assets
