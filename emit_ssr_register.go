@@ -102,6 +102,8 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 	var currentStandalone []string
 
 	hasModule := false
+	hasBlobWorker := false
+	hasCrossOriginIsolated := false
 	needsRuntime := false
 	for _, s := range scripts {
 		if s.Module {
@@ -109,6 +111,12 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 			if strings.Contains(s.Content, "./runtime.js") {
 				needsRuntime = true
 			}
+		}
+		if s.BlobWorker {
+			hasBlobWorker = true
+		}
+		if s.CrossOriginIsolated {
+			hasCrossOriginIsolated = true
 		}
 		if s.Name == "" {
 			bundledJS += s.Content
@@ -128,8 +136,20 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 		}
 	}
 
+	securityChanged := false
 	if hasModule && !c.jsIsModule {
 		c.jsIsModule = true
+		securityChanged = true
+	}
+	if hasBlobWorker && !c.blobWorkers {
+		c.blobWorkers = true
+		securityChanged = true
+	}
+	if hasCrossOriginIsolated && !c.crossOriginIsolated {
+		c.crossOriginIsolated = true
+		securityChanged = true
+	}
+	if securityChanged {
 		c.refreshSecurityAssetsLocked()
 	}
 	if needsRuntime {

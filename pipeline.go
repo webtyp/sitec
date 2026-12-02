@@ -176,9 +176,11 @@ func (e *Extractor) ExtractModule(moduleDir string) (*Assets, error) {
 	scripts := make([]*js.Script, 0, len(output.Scripts))
 	for _, s := range output.Scripts {
 		scripts = append(scripts, &js.Script{
-			Name:    s.Name,
-			Content: s.Content,
-			Module:  s.Module,
+			Name:                s.Name,
+			Content:             s.Content,
+			Module:              s.Module,
+			BlobWorker:          s.BlobWorker,
+			CrossOriginIsolated: s.CrossOriginIsolated,
 		})
 	}
 
@@ -244,8 +246,11 @@ func (e *Extractor) ExtractAll() ([]*Assets, error) {
 			scripts := make([]*js.Script, 0, len(output.Scripts))
 			for _, s := range output.Scripts {
 				scripts = append(scripts, &js.Script{
-					Name:    s.Name,
-					Content: s.Content,
+					Name:                s.Name,
+					Content:             s.Content,
+					Module:              s.Module,
+					BlobWorker:          s.BlobWorker,
+					CrossOriginIsolated: s.CrossOriginIsolated,
 				})
 			}
 			a := &Assets{

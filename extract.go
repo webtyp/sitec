@@ -36,9 +36,11 @@ type fontsWire struct {
 }
 
 type ScriptOutput struct {
-	Name    string `json:"name"`
-	Content string `json:"content"`
-	Module  bool   `json:"module,omitempty"`
+	Name                string `json:"name"`
+	Content             string `json:"content"`
+	Module              bool   `json:"module,omitempty"`
+	BlobWorker          bool   `json:"blob_worker,omitempty"`
+	CrossOriginIsolated bool   `json:"cross_origin_isolated,omitempty"`
 }
 
 const (
@@ -176,9 +178,11 @@ import (
 )
 
 type script struct {
-	Name    string ` + "`json:\"name\"`" + `
-	Content string ` + "`json:\"content\"`" + `
-	Module  bool   ` + "`json:\"module,omitempty\"`" + `
+	Name                string ` + "`json:\"name\"`" + `
+	Content             string ` + "`json:\"content\"`" + `
+	Module              bool   ` + "`json:\"module,omitempty\"`" + `
+	BlobWorker          bool   ` + "`json:\"blob_worker,omitempty\"`" + `
+	CrossOriginIsolated bool   ` + "`json:\"cross_origin_isolated,omitempty\"`" + `
 }
 
 type fontsWire struct {
@@ -234,7 +238,7 @@ func main() {
 			{{if .HasHTML}}s.HTML += inst.RenderHTML(){{end}}
 			{{if .HasJS}}
 			for _, scr := range inst.RenderJS() {
-				s.Scripts = append(s.Scripts, script{Name: scr.Name, Content: scr.Content, Module: scr.Module})
+				s.Scripts = append(s.Scripts, script{Name: scr.Name, Content: scr.Content, Module: scr.Module, BlobWorker: scr.BlobWorker, CrossOriginIsolated: scr.CrossOriginIsolated})
 			}
 			{{end}}
 			{{if .HasIcons}}s.Icons = append(s.Icons, inst.IconSvg()){{end}}
@@ -264,7 +268,7 @@ func main() {
 			{{if .HasHTML}}s.HTML += {{$alias}}.RenderHTML(){{end}}
 			{{if .HasJS}}
 			for _, scr := range {{$alias}}.RenderJS() {
-				s.Scripts = append(s.Scripts, script{Name: scr.Name, Content: scr.Content, Module: scr.Module})
+				s.Scripts = append(s.Scripts, script{Name: scr.Name, Content: scr.Content, Module: scr.Module, BlobWorker: scr.BlobWorker, CrossOriginIsolated: scr.CrossOriginIsolated})
 			}
 			{{end}}
 			{{if .HasIcons}}s.Icons = append(s.Icons, {{$alias}}.IconSvg()){{end}}

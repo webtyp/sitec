@@ -15,7 +15,10 @@ import (
 	"webtyp.com/sitec/serve"
 )
 
-const largeURL = "/artifacts/model.v1.bin"
+const (
+	largeURL     = "/artifacts/model.v1.bin"
+	largeWasmURL = "/artifacts/runtime.4.0.0.wasm"
+)
 
 // largeFS is an in-memory FS that also declares one large file on disk, as the Compiler does for
 // ArtifactSources().
@@ -24,7 +27,9 @@ type largeFS struct {
 	path string
 }
 
-func (f largeFS) LargeFile(url string) (string, bool) { return f.path, url == largeURL }
+func (f largeFS) LargeFile(url string) (string, bool) {
+	return f.path, url == largeURL || url == largeWasmURL
+}
 
 func largeFixture(t *testing.T) (*mock.Router, []byte) {
 	t.Helper()
@@ -84,5 +89,16 @@ func TestServe_LargeFileNotDeclared(t *testing.T) {
 	r, _ := largeFixture(t)
 	if ctx := getLarge(r, "/artifacts/other.bin", ""); ctx.Status != 404 {
 		t.Errorf("undeclared artifact: status %d, want 404", ctx.Status)
+	}
+}
+
+func TestServe_LargeWasmContentType(t *testing.T) {
+	r, _ := largeFixture(t)
+	ctx := getLarge(r, largeWasmURL, "")
+	if ctx.Status != 200 {
+		t.Fatalf("wasm artifact: status %d, want 200", ctx.Status)
+	}
+	if got := ctx.GetHeader("Content-Type"); got != "application/wasm" {
+		t.Errorf("Content-Type = %q, want application/wasm", got)
 	}
 }

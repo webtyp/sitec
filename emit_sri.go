@@ -18,9 +18,11 @@ import (
 // hash-based script-src Content-Security-Policy without hardcoding hashes.
 const CSPManifestFile = "csp.json"
 
-// CSPManifest holds the SRI hashes of the built script bundles.
+// CSPManifest holds the SRI hashes and declared script security capabilities for server/httpd.
 type CSPManifest struct {
-	ScriptHashes []string `json:"script_hashes"`
+	ScriptHashes        []string `json:"script_hashes"`
+	BlobWorkers         bool     `json:"blob_workers,omitempty"`
+	CrossOriginIsolated bool     `json:"cross_origin_isolated,omitempty"`
 }
 
 func sriSHA384(data []byte) string {
@@ -169,7 +171,11 @@ func (c *Compiler) refreshLangAssetLocked(payload []byte) {
 func (c *Compiler) refreshSecurityAssetsLocked() {
 	cssSRI, jsSRI := c.computeBundleSRIs()
 
-	manifest := CSPManifest{ScriptHashes: []string{}}
+	manifest := CSPManifest{
+		ScriptHashes:        []string{},
+		BlobWorkers:         c.blobWorkers,
+		CrossOriginIsolated: c.crossOriginIsolated,
+	}
 	if jsSRI != "" {
 		manifest.ScriptHashes = append(manifest.ScriptHashes, jsSRI)
 	}

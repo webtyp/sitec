@@ -110,6 +110,16 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 		}
 		if jsSRI != "" {
 			manifest := CSPManifest{ScriptHashes: []string{jsSRI}}
+			for _, art := range out {
+				if path.Base(art.Path) == CSPManifestFile {
+					var prev CSPManifest
+					if err := json.Unmarshal(art.Content, &prev); err == nil {
+						manifest.BlobWorkers = prev.BlobWorkers
+						manifest.CrossOriginIsolated = prev.CrossOriginIsolated
+					}
+					break
+				}
+			}
 			if payload, err := json.Marshal(manifest); err == nil {
 				updated := false
 				for i, art := range out {

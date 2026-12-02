@@ -15,6 +15,7 @@ const (
 	notFoundBody  = "404 no encontrado"
 	mediatypeText = "text/plain; charset=utf-8"
 	mediatypeBin  = "application/octet-stream"
+	mediatypeWasm = "application/wasm"
 	largeChunk    = 1 << 20 // bytes read and written at a time from a large file
 )
 
@@ -90,7 +91,11 @@ func serveLarge(ctx router.Context, url, p string) {
 		return
 	}
 	size := info.Size()
-	ctx.SetHeader("Content-Type", mediatypeBin)
+	ct := mediatypeBin
+	if strings.HasSuffix(url, ".wasm") {
+		ct = mediatypeWasm
+	}
+	ctx.SetHeader("Content-Type", ct)
 	ctx.SetHeader("Accept-Ranges", "bytes")
 	ctx.SetHeader("Cache-Control", pwa.CacheControl(url))
 

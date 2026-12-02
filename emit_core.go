@@ -129,6 +129,8 @@ type Compiler struct {
 	fromCss             *rootCandidate
 	standaloneJS        map[string]*asset
 	jsIsModule          bool
+	blobWorkers         bool
+	crossOriginIsolated bool
 	esmCache            *esmPkgCache
 	standaloneOwners    map[string][]string // module name -> list of standalone asset names (outputs)
 	imageProcessor      ImageProcessor

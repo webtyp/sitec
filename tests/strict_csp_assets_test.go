@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"webtyp.com/js"
 	"webtyp.com/sitec"
 	"webtyp.com/svg"
 	"webtyp.com/svg/sprite"
@@ -97,5 +98,26 @@ func TestEmitCSPManifest_ContainsScriptHashes(t *testing.T) {
 	}
 	if len(m.ScriptHashes) != 1 || m.ScriptHashes[0] != wantHash {
 		t.Fatalf("csp.json script_hashes = %v, want [%s]", m.ScriptHashes, wantHash)
+	}
+}
+
+func TestEmitCSPManifest_DeclaresScriptCapabilities(t *testing.T) {
+	env := setupTestEnv("csp_caps", t)
+	am := env.AssetsHandler
+	if err := am.UpdateSSRModule("wllama", "", []*js.Script{
+		{Name: "wllama.js", Content: "export const ok = 1;", Module: true, BlobWorker: true, CrossOriginIsolated: true},
+	}, "", nil); err != nil {
+		t.Fatal(err)
+	}
+	raw, _, ok := am.Read("/" + sitec.CSPManifestFile)
+	if !ok {
+		t.Fatalf("missing /%s artifact", sitec.CSPManifestFile)
+	}
+	var m sitec.CSPManifest
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatalf("unmarshal csp.json: %v", err)
+	}
+	if !m.BlobWorkers || !m.CrossOriginIsolated {
+		t.Fatalf("csp.json = %+v, want BlobWorkers=true CrossOriginIsolated=true", m)
 	}
 }
