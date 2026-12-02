@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"webtyp.com/artifacts"
 	"webtyp.com/fmt"
 	"webtyp.com/js"
 	"webtyp.com/modfind"
@@ -193,7 +194,7 @@ func (e *Extractor) ExtractModule(moduleDir string) (*Assets, error) {
 		Pages:           output.Pages,
 		Site:            output.Site,
 		PWA:             output.PWA,
-		ArtifactSources: output.ArtifactSources,
+		ArtifactSources: resolveArtifactFiles(target.dir, output.ArtifactSources),
 		IsRoot:          target.path == rootModule.path,
 		IsFramework:     isFrameworkModule(target.path),
 	}
@@ -258,7 +259,7 @@ func (e *Extractor) ExtractAll() ([]*Assets, error) {
 				Pages:           output.Pages,
 				Site:            output.Site,
 				PWA:             output.PWA,
-				ArtifactSources: output.ArtifactSources,
+				ArtifactSources: resolveArtifactFiles(m.dir, output.ArtifactSources),
 				IsRoot:          m.path == rootModule.path,
 				IsFramework:     isFrameworkModule(m.path),
 			}
@@ -286,6 +287,20 @@ func (e *Extractor) discoverModules(rootDir string) ([]module, error) {
 
 func isFrameworkModule(path string) bool {
 	return path == cssModulePath || strings.HasSuffix(path, "/"+cssModulePath)
+}
+
+func resolveArtifactFiles(modDir string, srcs []artifacts.Source) []artifacts.Source {
+	if len(srcs) == 0 || modDir == "" {
+		return srcs
+	}
+	out := make([]artifacts.Source, len(srcs))
+	for i, s := range srcs {
+		if s.File != "" && !filepath.IsAbs(s.File) {
+			s.File = filepath.Join(modDir, s.File)
+		}
+		out[i] = s
+	}
+	return out
 }
 
 // findOwningModule returns the discovered module that owns dir (exact match or

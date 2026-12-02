@@ -77,11 +77,6 @@ func msgPWANonRoot(moduleName string) string {
 		"PWA();", "it", "is", "declared", "by", moduleName).String()
 }
 
-func msgArtifactsNonRoot(moduleName string) string {
-	return lang.Translate(msgPrefix, "only", "the", "root", "module", "may", "declare",
-		"ArtifactSources();", "it", "is", "declared", "by", moduleName).String()
-}
-
 func msgPWAWithoutIcon() string {
 	return lang.Translate(msgPrefix, "the", "project", "declares", "PWA();", "but", "has", "no",
 		"icon", "—", "the", "install", "icons", "come", "from", logoFile).String()
@@ -375,16 +370,14 @@ func (c *Compiler) routeExtractedAssets(all []*Assets) error {
 	}
 	c.pwa = pwaConfig
 
-	// 0.45 ArtifactSources(): solo el raíz puede declarar (D-PWA-15).
+	// 0.45 ArtifactSources(): la app raíz y las librerías pueden declarar artefactos grandes;
+	// cada librería resuelve File relativo a su propio módulo y BuildManifest rechaza IDs duplicados.
 	var artifactSources []artifacts.Source
 	for _, a := range all {
-		if a == nil || a.ArtifactSources == nil {
+		if a == nil || len(a.ArtifactSources) == 0 {
 			continue
 		}
-		if !a.IsRoot || artifactSources != nil {
-			return fmt.Err(msgArtifactsNonRoot(a.ModuleName))
-		}
-		artifactSources = a.ArtifactSources
+		artifactSources = append(artifactSources, a.ArtifactSources...)
 	}
 	c.artifactSources = artifactSources
 	if err := c.emitArtifacts(); err != nil {

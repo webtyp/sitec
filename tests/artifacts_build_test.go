@@ -256,6 +256,7 @@ require (
 	webtyp.com/css v0.4.15
 )
 `+webtypReplaces(t))
+	write(filepath.Join(libDir, "x.bin"), "library-wasm-bytes")
 	write(filepath.Join(libDir, "widget.go"), `package widget
 
 import (
@@ -275,13 +276,13 @@ func (w *Widget) RenderCSS() *css.Stylesheet { return css.NewStylesheet() }
 		}
 	}
 
-	_, err := sitec.BuildWithConfig(sitec.BuildConfig{RootDir: appDir, Mode: sitec.ModeRelease})
-	if err == nil {
-		t.Fatal("expected an error when a non-root module declares ArtifactSources()")
+	out, err := sitec.BuildWithConfig(sitec.BuildConfig{RootDir: appDir, Mode: sitec.ModeRelease})
+	if err != nil {
+		t.Fatalf("expected library ArtifactSources() to succeed, got: %v", err)
 	}
-	if !strings.Contains(err.Error(), "only the root module") || !strings.Contains(err.Error(), "ArtifactSources()") ||
-		!strings.Contains(err.Error(), "example.com/widget") {
-		t.Errorf("got %v, want msgArtifactsNonRoot naming example.com/widget", err)
+	files := out.LargeFiles()
+	if len(files) != 1 || files[0].URL != "/artifacts/x.1.bin" {
+		t.Fatalf("expected /artifacts/x.1.bin from library, got %#v", files)
 	}
 }
 
