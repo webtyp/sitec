@@ -8,6 +8,12 @@ Assets are extracted via **compile-and-invoke**: `assetmin` generates a single c
 
 The extraction happens once per unique set of component file hashes (cached), then the aggregated output is parsed into per-component `SSRAssets`.
 
+### Version skew between sitec and the project
+
+The generated `main.go` compiles inside the project, against the versions **the project** resolves — not those of the binary running sitec. So the template never names a field of another package's struct: values (`js.Script`, `Site`) are passed to `encoding/json` as they are, and a field the project's version lacks decodes to its zero value.
+
+When the generated `main.go` still does not compile and the project resolves an older `webtyp.com/sitec` than the one running (or none), extraction returns `*ExtractorSkewError`; `Target()` is the `go get` query that aligns it (sitec's own `go.mod` then lifts every library it needs). The caller decides: `webtyp/app` runs `go get` and retries; CI and `cmd/sitec` fail with the command in the message. Otherwise the failure is a `ModuleBuildError` — marked `sitec bug` when the generated file is the one failing.
+
 ## Asset Declaration (Contract)
 
 A module exposes its assets by adding one or more of the following files in its package root: `css.go`, `js.go`, `svg.go`, `html.go`, `fonts.go`. The legacy name `ssr.go` is also supported. Asset producers that run only on the host carry `//go:build !wasm`; `fonts.go` is identity-only and has **no** build tag so the same declaration reaches WASM (PDF).

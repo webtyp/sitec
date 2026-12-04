@@ -35,12 +35,15 @@ type fontsWire struct {
 	Dir    string `json:"dir"`
 }
 
+// ScriptOutput decodes a js.Script the generated extractor encodes as is. No
+// json tags: the keys are js.Script's field names, so a field the project's
+// webtyp.com/js lacks decodes to its zero value instead of breaking the build.
 type ScriptOutput struct {
-	Name                string `json:"name"`
-	Content             string `json:"content"`
-	Module              bool   `json:"module,omitempty"`
-	BlobWorker          bool   `json:"blob_worker,omitempty"`
-	CrossOriginIsolated bool   `json:"cross_origin_isolated,omitempty"`
+	Name                string
+	Content             string
+	Module              bool
+	BlobWorker          bool
+	CrossOriginIsolated bool
 }
 
 const (
@@ -92,7 +95,7 @@ func invokeSSRExtractorOnce(projectRoot string, startDir string, modules []modul
 	// Run go run main.go and capture JSON output using the toolchain port
 	out, err := toolchain.Run(tmpDir, "run", "main.go")
 	if err != nil {
-		return nil, &ModuleBuildError{ModuleDir: projectRoot, Err: err}
+		return nil, extractorFailure(projectRoot, toolchain, err)
 	}
 
 	type rawCollectorOutput struct {
@@ -177,32 +180,19 @@ import (
 	{{end}}
 )
 
-type script struct {
-	Name                string ` + "`json:\"name\"`" + `
-	Content             string ` + "`json:\"content\"`" + `
-	Module              bool   ` + "`json:\"module,omitempty\"`" + `
-	BlobWorker          bool   ` + "`json:\"blob_worker,omitempty\"`" + `
-	CrossOriginIsolated bool   ` + "`json:\"cross_origin_isolated,omitempty\"`" + `
-}
-
 type fontsWire struct {
 	Family string ` + "`json:\"family\"`" + `
 	Dir    string ` + "`json:\"dir\"`" + `
-}
-
-type siteWire struct {
-	URL          string   ` + "`json:\"url\"`" + `
-	StaticAssets []string ` + "`json:\"static_assets\"`" + `
 }
 
 type ssr struct {
 	Root    string       ` + "`json:\"root\"`" + `
 	Render  string       ` + "`json:\"render\"`" + `
 	HTML    string       ` + "`json:\"html\"`" + `
-	Scripts []script     ` + "`json:\"scripts\"`" + `
+	Scripts []any        ` + "`json:\"scripts\"`" + `
 	Icons   []any        ` + "`json:\"icons\"`" + `
 	Fonts   fontsWire    ` + "`json:\"fonts\"`" + `
-	Site    *siteWire    ` + "`json:\"site\"`" + `
+	Site    any          ` + "`json:\"site\"`" + `
 	{{if .HasAnyPWA}}PWA *pwa.Config ` + "`json:\"pwa\"`" + `{{end}}
 	{{if .HasAnyArtifactSources}}ArtifactSources []artifacts.Source ` + "`json:\"artifacts\"`" + `{{end}}
 	{{if .HasAnyPages}}Pages []html.Page ` + "`json:\"pages\"`" + `{{end}}
@@ -238,7 +228,7 @@ func main() {
 			{{if .HasHTML}}s.HTML += inst.RenderHTML(){{end}}
 			{{if .HasJS}}
 			for _, scr := range inst.RenderJS() {
-				s.Scripts = append(s.Scripts, script{Name: scr.Name, Content: scr.Content, Module: scr.Module, BlobWorker: scr.BlobWorker, CrossOriginIsolated: scr.CrossOriginIsolated})
+				s.Scripts = append(s.Scripts, scr)
 			}
 			{{end}}
 			{{if .HasIcons}}s.Icons = append(s.Icons, inst.IconSvg()){{end}}
@@ -250,10 +240,7 @@ func main() {
 			{{end}}
 			{{if .HasPages}}s.Pages = append(s.Pages, inst.RenderPages()...){{end}}
 			{{if .HasSite}}
-			{
-				st := inst.RenderSite()
-				s.Site = &siteWire{URL: st.URL, StaticAssets: st.StaticAssets}
-			}
+			s.Site = inst.RenderSite()
 			{{end}}
 			{{if .HasPWA}}
 			{
@@ -268,7 +255,7 @@ func main() {
 			{{if .HasHTML}}s.HTML += {{$alias}}.RenderHTML(){{end}}
 			{{if .HasJS}}
 			for _, scr := range {{$alias}}.RenderJS() {
-				s.Scripts = append(s.Scripts, script{Name: scr.Name, Content: scr.Content, Module: scr.Module, BlobWorker: scr.BlobWorker, CrossOriginIsolated: scr.CrossOriginIsolated})
+				s.Scripts = append(s.Scripts, scr)
 			}
 			{{end}}
 			{{if .HasIcons}}s.Icons = append(s.Icons, {{$alias}}.IconSvg()){{end}}
@@ -280,10 +267,7 @@ func main() {
 			{{end}}
 			{{if .HasPages}}s.Pages = append(s.Pages, {{$alias}}.RenderPages()...){{end}}
 			{{if .HasSite}}
-			{
-				st := {{$alias}}.RenderSite()
-				s.Site = &siteWire{URL: st.URL, StaticAssets: st.StaticAssets}
-			}
+			s.Site = {{$alias}}.RenderSite()
 			{{end}}
 			{{if .HasPWA}}
 			{

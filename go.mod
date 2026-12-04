@@ -3,6 +3,7 @@ module webtyp.com/sitec
 go 1.27.4
 
 require (
+	golang.org/x/mod v0.41.0
 	webtyp.com/artifacts v0.1.1
 	webtyp.com/css v0.4.30
 	webtyp.com/deploy v0.2.120
@@ -28,7 +29,6 @@ require (
 	github.com/disintegration/imaging v1.6.2 // indirect
 	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	golang.org/x/image v0.45.0 // indirect
-	golang.org/x/mod v0.41.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/await v0.1.2 // indirect

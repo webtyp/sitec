@@ -17,12 +17,21 @@ const (
 	mediatypeBin  = "application/octet-stream"
 	mediatypeWasm = "application/wasm"
 	largeChunk    = 1 << 20 // bytes read and written at a time from a large file
+	noStore       = "no-cache, no-store, must-revalidate"
+	statusBlocked = 503 // the file cannot be produced right now
 )
 
 // largeFiles is what the Compiler offers for the files declared by ArtifactSources(): they are
 // too large to hold in its FS, so they are streamed from disk.
 type largeFiles interface {
 	LargeFile(url string) (path string, ok bool)
+}
+
+// blockedFiles is what a FS offers when it cannot produce a file right now
+// (its build fails): the file is answered 503 with the reason, never as an
+// empty or stale 200 that hides the failure.
+type blockedFiles interface {
+	Blocked(url string) (reason string, blocked bool)
 }
 
 // RegisterRoutes expone el FS completo bajo una sola ruta comodín.
@@ -34,6 +43,16 @@ type largeFiles interface {
 func RegisterRoutes(r router.Router, fs sitec.FS) {
 	r.PublicAsset("/", func(ctx router.Context) {
 		key := ctx.Path()
+
+		if bf, ok := fs.(blockedFiles); ok {
+			if reason, blocked := bf.Blocked(key); blocked {
+				ctx.SetHeader("Content-Type", mediatypeText)
+				ctx.SetHeader("Cache-Control", noStore)
+				ctx.WriteStatus(statusBlocked)
+				ctx.Write([]byte(reason))
+				return
+			}
+		}
 
 		if strings.HasPrefix(key, pwa.ArtifactsDir) {
 			if lf, ok := fs.(largeFiles); ok {
@@ -67,7 +86,7 @@ func RegisterRoutes(r router.Router, fs sitec.FS) {
 			strings.Contains(mediatype, "text/html") ||
 			strings.Contains(mediatype, "application/javascript") ||
 			strings.Contains(mediatype, "text/javascript") {
-			ctx.SetHeader("Cache-Control", "no-cache, no-store, must-revalidate")
+			ctx.SetHeader("Cache-Control", noStore)
 		} else {
 			ctx.SetHeader("Cache-Control", "public, max-age=31536000, immutable")
 		}

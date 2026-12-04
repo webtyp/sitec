@@ -1,91 +1,94 @@
 ---
-PLAN: "feat: build-time ESM module compilation, per-package cache, and strict CSP module emission"
+PLAN: "fix: el extractor SSR generado tolera versiones anteriores y reporta el desfase con un error tipado"
 EXECUTOR: local
 REVIEWER: none
 ---
 
-> Read AGENTS.md at the repo root before any change.
-> **Finish by yourself:** when the delivery check passes, commit, push and open the pull request. Never ask whether to
-> proceed or finalize — nobody answers, and a session that waits ends without your work.
-> **Rama de trabajo:** `feat/frontend-js` (crear desde `main` antes de editar; nunca tocar `main` hasta cerrar la ola).
-> **Dependencia local:** requiere `webtyp/js` en rama `feat/frontend-js` (`replace webtyp.com/js => ../js` en `go.mod` durante desarrollo local).
+> Leer AGENTS.md en la raíz del repo antes de cualquier cambio.
+> Repos: `webtyp/sitec` (etapas 1–3) y `webtyp/app` (etapa 4).
 
-# Plan — `webtyp/sitec` (Fase 1b / 3a de `FRONTEND_JS_MASTER_PLAN`)
+# Plan — extractor SSR y desfase de versiones herramienta ↔ proyecto
 
-Objetivo: extender `sitec` para que descubra y compile en build-time los módulos JS generados desde Go (`js.Script{Module: true}` y paquetes cliente vía `webtyp/js/esm`), con caché por paquete, minificación, hash de contenido + SRI, emisión de `<script type="module">` bajo CSP estricta, manteniendo intacto el compilador de Workers WASM perezosos (`web/workers/<name>/main.go` → `/pdf.wasm`).
+## Síntoma (traza real, 2026-12-04)
 
-## Tools
+`mjosefa-cms` arrancado con `webtyp` (binario con `sitec v0.2.118` + `js v0.1.10`) sirve
+`/style.css` con 200 y **0 bytes**. Log ASSETS:
 
-```bash
-go install webtyp.com/devflow/cmd/gotest@latest
-go install webtyp.com/lang/cmd/langc@latest
-export PATH="$PATH:$(go env GOPATH)/bin"
-export GOPRIVATE="webtyp.com/*,github.com/veltylabs/*"
-export GOFLAGS="-mod=mod"
+```
+./main.go:1744:116: scr.BlobWorker undefined (type *js.Script has no field or method BlobWorker)
+BUILD: the project or a dependency does not compile — SSR is blocked until this is fixed.
 ```
 
-## Ecosystem search
+## Causa
 
-- Buscado en `~/Dev/Project/webtyp/sitec`: `sitec` ya descubre `RenderJS() []*js.Script` (`scanner.go:98`, `emit_ssr_register.go:15`, `extract.go:234`), minifica con `github.com/tdewolff/minify/v2`, gestiona caché en `cache.go`, y compila `web/workers/<name>/main.go` en `wasm_builder_exec.go`.
-- Decisión: **extender** `sitec` sobre `RenderJS()` y `cache.go` (mismo patrón build-time que `RenderCSS()`; cero `.js` comiteados en librerías/módulos — D7).
+`invokeSSRExtractorOnce` (`extract.go`) genera `.ssr_extract/main.go` **dentro del módulo del
+proyecto** y lo ejecuta con `go run`: compila contra las versiones del grafo del proyecto
+(`js v0.1.9`), no contra las del binario. Desde `9620579` (v0.2.118) la plantilla copia
+`scr.BlobWorker`/`scr.CrossOriginIsolated`, que solo existen desde `js v0.1.10`.
 
-## Design gate (api-design)
+## Los huecos (bug-fix-flow §2)
 
-1. **Prior art:**
-   - [`Vite`](https://vite.dev/guide/features.html#npm-dependency-resolving-and-pre-bundling): emisión de `<script type="module">` con hash de contenido y precarga de módulos.
-   - [`esbuild`](https://esbuild.github.io/api/#format): empaquetado ESM con *tree-shaking* y minificación en milisegundos.
-   - [`sitec` CSS pipeline](https://github.com/webtyp/sitec): descubrimiento AST + caché + emisión con hash + SRI en HTML.
-   - **Por qué diferimos:** `sitec` ya es el compilador único de activos de `webtyp` en Go puro; añadir emisión ESM aquí evita introducir Node/npm en el toolchain de desarrollo o CI.
-2. **Novice-name test:** reutiliza `RenderJS() []*js.Script` (ya existente) con `Script.Module == true`; en `sitec.Config`, `JSModules bool` (o activación automática cuando hay `Script.Module == true` sin requerir flag extra — preferido: automático, cero flags nuevos).
-3. **Complexity ledger:**
-   - Conceptos nuevos: `+0` (reutiliza `RenderJS()` y `web/workers/`).
-   - Flags nuevos en `sitec.Config`: `+0` (detección automática por `Script.Module`).
-   - Formas de hacer lo mismo: `+0` (un solo pipeline de JS en `sitec`).
-4. **Where it belongs:** `webtyp/sitec` es el único compilador de activos de salida (`web/public/`). Importa `webtyp/js` y `webtyp/js/esm`; ningún módulo de dominio importa `sitec`.
-5. **What it deletes:** en Fase 4 eliminará la inyección obligatoria de `PageBootstrap("/browser.wasm")` cuando el proyecto no tenga `web/browser/main.go` WASM.
+1. **La plantilla nombra campos de structs ajenos** (`script` ← `js.Script`, `siteWire` ← `Site`):
+   cada campo nuevo rompe a los proyectos con una versión anterior, y duplica el tipo. Se cierra
+   pasando el valor tal cual a `encoding/json` (`any`): el programa generado ya no importa ni nombra
+   la API de `js`; un campo que el proyecto no tiene llega en su valor cero.
+2. **Nadie distingue «el código generado por sitec no compila» de «el proyecto no compila»**: el
+   mensaje de app culpa a las dependencias del proyecto y nada se repara. Se cierra con un error
+   tipado en sitec (lo usan `webtyp/app`, `goflare` y `cmd/sitec`; en CI el mismo error sirve) y la
+   reparación en app, el único binario que puede tocar el `go.mod` del desarrollador.
 
-## APIs used
+## Design gate (api-design) — `sitec.ExtractorSkewError`
 
-| Symbol | Exact signature | Tag | File |
-|---|---|---|---|
-| `js.Script` | `type Script struct { Name string; Content string; Module bool }` | `feat/frontend-js` | `webtyp.com/js/js.go` |
-| `js.RuntimeScript` | `func RuntimeScript() *Script` | `feat/frontend-js` | `webtyp.com/js/runtime_emit.go` |
-| `esm.CompilePackage` | `func CompilePackage(dir string) (*js.Script, error)` | `feat/frontend-js` | `webtyp.com/js/esm/compile.go` |
+1. **Prior art:** `ModuleBuildError` (mismo paquete); `ensureImports` de app (`go get` de imports
+   ausentes, no compara versiones); `TidyModuleIfNeeded` de devflow (solo `go mod tidy`).
+2. **Nombre:** `ExtractorSkewError` — el extractor y el proyecto están desfasados.
+3. **Complejidad:** un tipo + `Target()`; la regla usa la versión de `webtyp.com/sitec`: el `go.mod`
+   de sitec ya declara las versiones mínimas que su código necesita, así que subir sitec en el
+   proyecto sube por MVS todo lo demás (aquí `js` → v0.1.10). Sin listas de módulos.
+4. **Dónde:** sitec detecta (dueño del código generado); quien llama decide si repara (app en
+   desarrollo) o falla con el comando exacto (goflare/CI, cmd/sitec).
+5. **Qué borra:** los tipos espejo `script` y `siteWire`; el mensaje falso de app.
 
-If a signature differs after `webtyp/js` Stage 3 lands, update this table first; never guess.
+## Etapa 1 — test que falla (`sitec/tests/extract_version_skew_test.go`)
 
-## Etapas
+Fixture `t.TempDir()` **sin** `webtypReplaces` (subiría js a HEAD): `go.mod` con
+`require webtyp.com/js v0.1.9`; `config/js.go` (`//go:build !wasm`) con un tipo cuyo
+`RenderJS() []*js.Script` devuelve `{Name: "w.js", Content: "1"}`; `go mod tidy`;
+`sitec.New(root).ExtractModule(root)` → sin error y `w.js` en `assets`. `testing.Short()` lo salta.
 
-### Etapa 1 — Diagrama y pruebas en rojo (TDD)
-- Crear `docs/diagrams/ESM_EMISSION.md` (`flowchart TD`: `RenderJS()` + runtime `js.RuntimeScript()` → caché por paquete → minificación → `/app.<hash>.js` + `<script type="module" src="..." integrity="sha384-...">` + Workers `/pdf.worker.js` + `/pdf.wasm`).
-- Crear `tests/esm_emission_test.go` y registrar en `docs/TESTS.md`:
-  - `TestSitec_EmitsModuleScriptTag`: cuando un productor devuelve `js.Script{Module: true}`, el HTML emite `<script type="module" src="/app.js">` (dev) y `<script type="module" src="/app.<hash>.js" integrity="sha384-...">` (release), sin inline JS (CSP estricta).
-  - `TestSitec_CachesCompiledPackage`: segunda pasada sin cambios de hash de fuente reutiliza la entrada de `cache.go`.
-  - `TestSitec_KeepsLazyWasmWorkers`: `web/workers/pdf/main.go` sigue compilando a `/pdf.wasm` y `/pdf.worker.js` aunque la app no tenga `browser.wasm`.
+## Etapa 2 — plantilla sin campos ajenos (`sitec/extract.go`)
 
-### Etapa 2 — Emisión de módulos ESM y SRI en HTML
-- Editar `emit_html.go` y `emit_injection.go`: soportar emisión de `<script type="module">` con `integrity` (SRI) cuando `Script.Module == true`, separado de scripts clásicos.
-- Editar `emit_asset.go` y `emit_flush.go`: inyectar `js.RuntimeScript()` una sola vez como base del bundle ESM y emitir cada `Script{Module: true}` minificado.
+- Borrar los tipos `script` y `siteWire` de la plantilla; en `ssr`: `Scripts []any`, `Site any`.
+- `{{if .HasJS}}`: `for _, scr := range X.RenderJS() { s.Scripts = append(s.Scripts, scr) }`.
+- `{{if .HasSite}}`: `s.Site = X.RenderSite()`.
+- `ScriptOutput`: sin etiquetas `json` (las claves son los nombres de campo de `js.Script`).
 
-### Etapa 3 — Caché por paquete para `esm.CompilePackage`
-- Editar `cache.go`: añadir clave tipada `esmCacheKey{PkgPath, SourceHash}` para cachear la salida de `esm.CompilePackage` en memoria/disco durante `webtyp dev` (hot-reload en milisegundos).
+## Etapa 3 — `ExtractorSkewError` (`sitec/extractor_skew.go`)
 
-### Etapa 4 — Modo sin `browser.wasm` + Workers perezosos intactos
-- Editar `wasm_builder_exec.go`: no fallar ni inyectar `PageBootstrap` cuando el proyecto compila su frontend a ESM y no tiene `browser.wasm`, manteniendo intacta la compilación de `web/workers/<name>/main.go`.
+Si `go run` falla y la salida contiene `# command-line-arguments` (el fallo es el `main.go`
+generado): versión de sitec en ejecución (`debug.ReadBuildInfo`; vacía si es `(devel)` o
+`replace`) contra la que resuelve el proyecto (`go list -m -f {{.Version}} webtyp.com/sitec`; vacía
+si no está en el grafo). Proyecto menor o ausente → `*ExtractorSkewError`; si no → `ModuleBuildError`
+con «sitec bug: the generated SSR extractor does not compile». Test raíz justificado de la regla.
 
-### Etapa 5 — Documentación
-- Actualizar `README.md` (≤150 líneas) y `docs/ARCHITECTURE.md`.
+## Etapa 4 — app repara (`webtyp/app`)
 
-## Delivery check
+- `AssetsHandler.SetModuleUpgrader(func(moduleDir, target string) error)`, por defecto `go get
+  <target>` en `RootDir`. En `ScheduleSSRLoad`: ante `*sitec.ExtractorSkewError`, una vez,
+  `go get <Target()>`, log `SSR: go get <target> — the project lagged behind webtyp`, reintento.
+- Mensaje BUILD sin la frase falsa «not anything in SSR/sitec».
+- Test en `tests/gomod_autorepair_test.go`: extractor falso que devuelve el skew → upgrader llamado
+  con `webtyp.com/sitec@v9.9.9`, 2 llamadas a `ExtractAll`, `InitialLoadFailed() == false`.
 
-- `gotest` en verde (con `replace webtyp.com/js => ../js` durante desarrollo en rama `feat/frontend-js`).
-- `grep -rn "TODO\|FIXME\|Deprecated" --include='*.go' .` sin hallazgos nuevos.
-- Commit tras cada etapa en rama `feat/frontend-js`.
+## Etapa 5 — 503 en vez de 200 vacío (decidido por el dueño, 2026-12-04)
 
-| Etapa | Qué | Estado |
-|---|---|---|
-| 1 | Diagrama `ESM_EMISSION.md` + pruebas TDD en rojo | ⬜ |
-| 2 | Emisión `<script type="module">` + SRI + `RuntimeScript()` | ⬜ |
-| 3 | Caché por paquete en `cache.go` | ⬜ |
-| 4 | Frontend sin `browser.wasm` manteniendo `web/workers/` | ⬜ |
-| 5 | `README.md` + `docs/ARCHITECTURE.md` | ⬜ |
+- `sitec/serve`: capacidad opcional `Blocked(url) (reason, blocked)` del FS (mismo patrón que
+  `LargeFile`) → `503`, `text/plain`, `no-store`, cuerpo = motivo. Test `tests/serve_blocked_test.go`.
+- `webtyp/app`: `AssetsHandler.Blocked` bloquea `GetCSSURLPath()` con `lastBuildErr` mientras
+  `initialLoadFailed` (no con «ningún módulo declara assets aún»); la rama FATAL también guarda el error.
+
+## Entrega
+
+`gotest` verde en sitec y app; `replace webtyp.com/sitec => ../sitec` en app, `goinstall`, reiniciar
+`mjosefa-cms` **sin tocar su `go.mod`**: log sin `scr.BlobWorker undefined`, `style.css` > 0 bytes.
+Luego `gopush` en sitec y en app.

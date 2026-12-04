@@ -228,6 +228,10 @@ In development the daemon's `Compiler` writes `/artifacts.json` the same way (at
 `sitec/serve` streams each declared file from where it is on disk (`LargeFile`), with Range and
 `Cache-Control: no-store`: nothing is copied into the output.
 
+A FS that cannot produce a file right now says so with `Blocked(url) (reason, blocked)`:
+`sitec/serve` answers it `503` with the reason as the body, never an empty `200`. `webtyp/app`
+blocks `style.css` with the `go build` output while SSR extraction does not compile.
+
 ### Web Workers
 
 Heavy workloads (like ML inference, D16) should run off the main thread to preserve UI framerates. SIMD execution for these models gives a ~2× end-to-end performance boost, but not all browsers support it yet.
