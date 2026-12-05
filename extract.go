@@ -43,6 +43,7 @@ type ScriptOutput struct {
 	Content             string
 	Module              bool
 	BlobWorker          bool
+	BlobMedia           bool
 	CrossOriginIsolated bool
 }
 

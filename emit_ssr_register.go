@@ -103,6 +103,7 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 
 	hasModule := false
 	hasBlobWorker := false
+	hasBlobMedia := false
 	hasCrossOriginIsolated := false
 	needsRuntime := false
 	for _, s := range scripts {
@@ -114,6 +115,9 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 		}
 		if s.BlobWorker {
 			hasBlobWorker = true
+		}
+		if s.BlobMedia {
+			hasBlobMedia = true
 		}
 		if s.CrossOriginIsolated {
 			hasCrossOriginIsolated = true
@@ -143,6 +147,10 @@ func (c *Compiler) updateSSRModuleInSlot(name string, css string, scripts []*js.
 	}
 	if hasBlobWorker && !c.blobWorkers {
 		c.blobWorkers = true
+		securityChanged = true
+	}
+	if hasBlobMedia && !c.blobMedia {
+		c.blobMedia = true
 		securityChanged = true
 	}
 	if hasCrossOriginIsolated && !c.crossOriginIsolated {

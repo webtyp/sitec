@@ -97,17 +97,17 @@ func TestNoProducerIsAnError(t *testing.T) {
 	root := setupBaseApp(t)
 	writeAppFile(t, root, "components/unrelated.go", `package components
 
-import _ "webtyp.com/widget/style"
+import _ "webtyp.com/widgetstyle"
 `)
 
 	e := seedExtractor(root)
-	e.SetAssetLibraries([]string{"webtyp.com/widget/style"})
+	e.SetAssetLibraries([]string{"webtyp.com/widgetstyle"})
 	_, err := e.ExtractModule(root)
 	if err == nil {
 		t.Fatal("expected build failure when package imports asset library and declares no producer")
 	}
 
-	expectedStr := "ssr: package example.com/app/components imports webtyp.com/widget/style but declares no producer"
+	expectedStr := "ssr: package example.com/app/components imports webtyp.com/widgetstyle but declares no producer"
 	if !strings.Contains(err.Error(), expectedStr) {
 		t.Fatalf("expected error to contain %q, got %v", expectedStr, err)
 	}

@@ -3,7 +3,6 @@ package sitec
 import (
 	"strings"
 
-	"webtyp.com/html"
 	"webtyp.com/js"
 )
 
@@ -82,11 +81,6 @@ func (c *Compiler) IsSSRMode() bool {
 // ParseExistingHtmlContent is a public wrapper for tests.
 func ParseExistingHtmlContent(content string) (openContent, closeContent string) {
 	return parseExistingHtmlContent(content)
-}
-
-// RewriteAssetUrls is a public wrapper for tests.
-func RewriteAssetUrls(htmlStr string, newRoot string) string {
-	return html.RewriteAssetURLs(htmlStr, newRoot)
 }
 
 // StripLeadingUseStrict is a public wrapper for tests.

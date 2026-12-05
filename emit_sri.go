@@ -22,6 +22,7 @@ const CSPManifestFile = "csp.json"
 type CSPManifest struct {
 	ScriptHashes        []string `json:"script_hashes"`
 	BlobWorkers         bool     `json:"blob_workers,omitempty"`
+	BlobMedia           bool     `json:"blob_media,omitempty"`
 	CrossOriginIsolated bool     `json:"cross_origin_isolated,omitempty"`
 }
 
@@ -174,6 +175,7 @@ func (c *Compiler) refreshSecurityAssetsLocked() {
 	manifest := CSPManifest{
 		ScriptHashes:        []string{},
 		BlobWorkers:         c.blobWorkers,
+		BlobMedia:           c.blobMedia,
 		CrossOriginIsolated: c.crossOriginIsolated,
 	}
 	if jsSRI != "" {

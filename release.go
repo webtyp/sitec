@@ -115,6 +115,7 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 					var prev CSPManifest
 					if err := json.Unmarshal(art.Content, &prev); err == nil {
 						manifest.BlobWorkers = prev.BlobWorkers
+						manifest.BlobMedia = prev.BlobMedia
 						manifest.CrossOriginIsolated = prev.CrossOriginIsolated
 					}
 					break

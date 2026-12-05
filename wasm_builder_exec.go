@@ -156,6 +156,17 @@ const (
 	msgBrowserEncodingJSON = "sitec: the browser code imports encoding/json (use webtyp.com/json); imported by:"
 	msgBrowserServerOnly   = "sitec: the browser code imports a server-only package"
 	msgImportedBy          = "imported by:"
+	msgBackendInBrowser    = "sitec: backend code reached the browser:"
+	msgBuildAssetsShipped  = "sitec: build-time code reached a shipped module:"
+)
+
+// The elements of an import path that mark a side (BUILD_DESTINATIONS D25, D34): a package under backend/ is server and
+// edge code and never enters the page; a package under buildassets/ runs only while sitec builds (asset producers, the
+// geometry of icons) and enters no shipped module. A whole build-time library (webtyp.com/css, webtyp.com/widgetstyle)
+// imports the marker webtyp.com/buildassets, whose path carries the same element, so one check covers both.
+const (
+	backendFolder     = "backend"
+	buildAssetsFolder = "buildassets"
 )
 
 // serverOnly are the standard library packages every server library reaches
@@ -209,6 +220,9 @@ func BuildBrowserModule(pkgDir string) ([]byte, error) {
 			return nil, fmt.Err(msgBrowserServerOnly, pkg, msgImportedBy, strings.Join(by, ", "))
 		}
 	}
+	if chain := folderChain(res.ImportedBy, backendFolder); chain != "" {
+		return nil, fmt.Err(msgBackendInBrowser, chain)
+	}
 	return minifyModule(res.JS)
 }
 
@@ -221,6 +235,9 @@ func buildModule(pkgDir string) (*goesm.Result, error) {
 	// brings reflect and the standard library's decoder into the module.
 	if by := importers(res.ImportedBy, "encoding/json"); len(by) > 0 {
 		return nil, fmt.Err(msgBrowserEncodingJSON, strings.Join(by, ", "))
+	}
+	if chain := folderChain(res.ImportedBy, buildAssetsFolder); chain != "" {
+		return nil, fmt.Err(msgBuildAssetsShipped, chain)
 	}
 	return res, nil
 }
@@ -263,4 +280,40 @@ func importers(importedBy map[string][]string, pkg string) []string {
 func isStdlib(path string) bool {
 	first, _, _ := strings.Cut(path, "/")
 	return !strings.Contains(first, ".")
+}
+
+// folderChain returns "<package> ← <importer> ← … ← <main>" for the first package of the graph (sorted) with element
+// in its path, or "" when the graph has none. It follows the first importer of each package, enough to show the
+// developer where that code comes in.
+func folderChain(importedBy map[string][]string, element string) string {
+	var pkgs []string
+	for pkg := range importedBy {
+		if hasElement(pkg, element) {
+			pkgs = append(pkgs, pkg)
+		}
+	}
+	if len(pkgs) == 0 {
+		return ""
+	}
+	sort.Strings(pkgs)
+	chain := []string{pkgs[0]}
+	cur := pkgs[0]
+	for {
+		by := importedBy[cur]
+		if len(by) == 0 || slices.Contains(chain, by[0]) {
+			break
+		}
+		cur = by[0]
+		chain = append(chain, cur)
+	}
+	return strings.Join(chain, " ← ")
+}
+
+func hasElement(path, element string) bool {
+	for _, el := range strings.Split(path, "/") {
+		if el == element {
+			return true
+		}
+	}
+	return false
 }

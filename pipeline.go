@@ -180,6 +180,7 @@ func (e *Extractor) ExtractModule(moduleDir string) (*Assets, error) {
 			Content:             s.Content,
 			Module:              s.Module,
 			BlobWorker:          s.BlobWorker,
+			BlobMedia:           s.BlobMedia,
 			CrossOriginIsolated: s.CrossOriginIsolated,
 		})
 	}
@@ -250,6 +251,7 @@ func (e *Extractor) ExtractAll() ([]*Assets, error) {
 					Content:             s.Content,
 					Module:              s.Module,
 					BlobWorker:          s.BlobWorker,
+					BlobMedia:           s.BlobMedia,
 					CrossOriginIsolated: s.CrossOriginIsolated,
 				})
 			}

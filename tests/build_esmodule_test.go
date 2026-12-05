@@ -107,3 +107,59 @@ func TestBuildBrowserModule_AllowsPlainPage(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestBuildBrowserModule_RefusesBackendFolder fails the page build when its graph reaches a package under a backend/
+// folder (BUILD_DESTINATIONS D28), naming the chain from that package to the page; the edge module may import it.
+func TestBuildBrowserModule_RefusesBackendFolder(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, src string) {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("go.mod", "module example.com/page\n\ngo 1.27\n")
+	write("store/backend/store.go", "package backend\n\nfunc Open() string { return \"db\" }\n")
+	write("store/store.go", "package store\n\nimport \"example.com/page/store/backend\"\n\nfunc Name() string { return backend.Open() }\n")
+	write("main.go", "package main\n\nimport \"example.com/page/store\"\n\nfunc main() { println(store.Name()) }\n")
+
+	_, err := sitec.BuildBrowserModule(dir)
+
+	want := "example.com/page/store/backend ← example.com/page/store ← example.com/page"
+	if err == nil || !strings.Contains(err.Error(), "backend code reached the browser") || !strings.Contains(err.Error(), want) {
+		t.Fatalf("err = %v, want the chain %q", err, want)
+	}
+	if _, err := sitec.BuildESModule(dir); err != nil {
+		t.Errorf("the edge module may import backend code: %v", err)
+	}
+}
+
+// TestBuildBrowserModule_RefusesBuildAssetsCode fails the page and the edge build when the graph reaches build-time code
+// (BUILD_DESTINATIONS D34): a buildassets/ folder, or a library that imports the marker webtyp.com/buildassets.
+func TestBuildBrowserModule_RefusesBuildAssetsCode(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, src string) {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("go.mod", "module example.com/page\n\ngo 1.27\n")
+	write("glyph/buildassets/svg.go", "package buildassets\n\nfunc Def() string { return \"path\" }\n")
+	write("store/store.go", "package store\n\nimport \"example.com/page/glyph/buildassets\"\n\nfunc Name() string { return buildassets.Def() }\n")
+	write("main.go", "package main\n\nimport \"example.com/page/store\"\n\nfunc main() { println(store.Name()) }\n")
+
+	_, err := sitec.BuildBrowserModule(dir)
+
+	want := "example.com/page/glyph/buildassets ← example.com/page/store ← example.com/page"
+	if err == nil || !strings.Contains(err.Error(), "build-time code reached a shipped module") || !strings.Contains(err.Error(), want) {
+		t.Fatalf("page: err = %v, want the chain %q", err, want)
+	}
+	if _, err := sitec.BuildESModule(dir); err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("edge: err = %v, want the chain %q", err, want)
+	}
+}

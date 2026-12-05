@@ -134,6 +134,12 @@ func (r reachability) closeOverAssetImports(pkgs []module, scan func(dir string)
 	for changed := true; changed; {
 		changed = false
 		for _, m := range pkgs {
+			// A package's buildassets/ folder holds its asset producers (BUILD_DESTINATIONS D27/D30/D34): it is never in
+			// the browser graph, so it counts as reached when the package that owns it is.
+			if owner, ok := buildAssetsOwner(m.path); ok && !r.set[m.path] && r.set[owner] {
+				r.set[m.path] = true
+				changed = true
+			}
 			if m.dir == "" || scanned[m.path] || !r.set[m.path] {
 				continue
 			}
@@ -184,4 +190,16 @@ func computeReachability(rootDir string, lister GraphLister, log func(...any)) r
 		return reachability{set: nil, known: false}
 	}
 	return reachability{set: set, known: true, partial: anyFailure}
+}
+
+// buildAssetsOwner returns "example.com/x" for "example.com/x/buildassets" (and for any package below it), false when path
+// has no buildassets element.
+func buildAssetsOwner(path string) (string, bool) {
+	parts := strings.Split(path, "/")
+	for i := len(parts) - 1; i > 0; i-- {
+		if parts[i] == buildAssetsFolder {
+			return strings.Join(parts[:i], "/"), true
+		}
+	}
+	return "", false
 }
