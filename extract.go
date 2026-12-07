@@ -115,7 +115,7 @@ func invokeSSRExtractorOnce(projectRoot string, startDir string, modules []modul
 	// Parse the JSON output
 	var results map[string]rawCollectorOutput
 	if err := json.Unmarshal(out, &results); err != nil {
-		return nil, fmt.Err("failed to parse extractor output", err)
+		return nil, fmt.Err("sitec: the asset extractor printed something unreadable:", err)
 	}
 
 	finalResults := make(map[string]CollectorOutput)

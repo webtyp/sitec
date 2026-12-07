@@ -254,7 +254,7 @@ func (w *Widget) RenderCSS() *css.Stylesheet { return css.NewStylesheet() }
 		t.Fatalf("expected error when non-root declares PWA(), got nil")
 	}
 
-	if !strings.Contains(err.Error(), "only the root module") {
+	if !strings.Contains(err.Error(), "root module alone") {
 		t.Errorf("expected error msgPWANonRoot, got: %v", err)
 	}
 	if !strings.Contains(err.Error(), "example.com/widget") && !strings.Contains(err.Error(), "widget") {

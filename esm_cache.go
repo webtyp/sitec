@@ -85,7 +85,7 @@ func (c *Compiler) ESMCacheHits() int {
 func hashGoDir(dir string) (string, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return "", fmt.Err("failed to read package dir", dir, err)
+		return "", fmt.Err("sitec: the package folder is unreadable", dir, err)
 	}
 	var paths []string
 	for _, e := range entries {

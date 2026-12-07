@@ -56,37 +56,16 @@ type reachability struct {
 	partial bool
 }
 
-// destinationTags are the build-tag sets probed for every platform. The
-// destination axis (browser) is orthogonal to the platform axis (GOOS):
-// web/browser/main.go is built with -tags browser, while the css.go files of the packages it
-// imports are `!wasm` — so webtyp.com/css is only reached by the NATIVE graph
-// WITH -tags=browser, and the js/wasm graph without the tag is edge.wasm.
-var destinationTags = []string{"", browserBuildTag}
-
-// goListDeps is the default GraphLister: the union of `go list -deps` over
-// destinationTags for the given platform, run through tc. It is the only
-// lister — a second copy once missed the browser tag and every browser-only
-// package was dropped.
+// goListDeps is the default GraphLister: `go list -deps` for the given platform, run through tc. It is the only
+// lister. No build tag: what enters each binary is decided by the imports of its main (BUILD_DESTINATIONS D24).
 func goListDeps(tc Toolchain) GraphLister {
 	return func(rootDir, pattern, goos, goarch string) ([]string, error) {
-		var out []string
-		for _, tags := range destinationTags {
-			deps, err := listDeps(tc, rootDir, pattern, goos, goarch, tags)
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, deps...)
-		}
-		return out, nil
+		return listDeps(tc, rootDir, pattern, goos, goarch)
 	}
 }
 
-func listDeps(tc Toolchain, rootDir, pattern, goos, goarch, tags string) ([]string, error) {
-	args := []string{"-e", "-deps"}
-	if tags != "" {
-		args = append(args, "-tags="+tags)
-	}
-	args = append(args, pattern)
+func listDeps(tc Toolchain, rootDir, pattern, goos, goarch string) ([]string, error) {
+	args := []string{"-e", "-deps", pattern}
 
 	var env []string
 	if goos != "" {

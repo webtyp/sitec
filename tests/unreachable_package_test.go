@@ -259,7 +259,7 @@ func setupBrowserOnlyProject(t *testing.T) (appDir, depDir string, finder fakeMo
 		"go.mod":         "module example.com/dep\n\ngo 1.24\n",
 		"shell/shell.go": "package shell\n",
 		// css.go is native-only (!wasm) and is the sole importer of theme, so
-		// theme is reachable only from the native graph WITH -tags=browser.
+		// theme is reachable only from the native graph.
 		"shell/css.go": `//go:build !wasm
 
 package shell
@@ -289,9 +289,7 @@ require example.com/dep v0.0.0
 replace example.com/dep => ../dep
 `,
 		"module.go": "package app\n",
-		"web/browser/main.go": `//go:build browser
-
-package main
+		"web/browser/main.go": `package main
 
 import _ "example.com/dep/shell"
 
@@ -307,12 +305,10 @@ func main() {}
 }
 
 // TestExtractAll_PackageImportedOnlyByBrowserMainShips covers a module repo
-// whose only consumer of the UI is web/browser/main.go (//go:build browser): the
-// js/wasm reachability probe must list ./... with -tags=browser, or every
-// package that main imports is reported "not in the build graph" and
-// style.css is served empty. Since css.go files are native-only (!wasm),
-// the native probe must also carry -tags=browser: that is how webtyp.com/css
-// is reached from a browser-only UI.
+// whose only consumer of the UI is web/browser/main.go: every package that main
+// imports must be in the build graph, or it is reported "not in the build graph"
+// and style.css is served empty. Since css.go files are native-only (!wasm),
+// the native probe is how webtyp.com/css is reached from a browser-only UI.
 func TestExtractAll_PackageImportedOnlyByBrowserMainShips(t *testing.T) {
 	appDir, _, finder := setupBrowserOnlyProject(t)
 
@@ -329,18 +325,18 @@ func TestExtractAll_PackageImportedOnlyByBrowserMainShips(t *testing.T) {
 		css.WriteString(a.CSS)
 	}
 	if !strings.Contains(css.String(), ".shell{color:red}") {
-		t.Errorf("CSS of a package imported only by the browser-tagged main was dropped as unreachable.\n  got: %q", css.String())
+		t.Errorf("CSS of a package imported only by the browser main was dropped as unreachable.\n  got: %q", css.String())
 	}
 	if !strings.Contains(css.String(), ".theme{color:blue}") {
 		t.Errorf("CSS of a package reached only through a native css.go of a browser-only import was dropped as unreachable.\n  got: %q", css.String())
 	}
 }
 
-// TestExtractAll_ProbeMissingTagStillShipsAssetImports: a probe that misses
-// -tags=browser on the native graph never sees dep/theme, but dep/shell's css.go
+// TestExtractAll_ProbeMissingNativeGraphStillShipsAssetImports: a probe that
+// lists only the js/wasm graph never sees dep/theme, but dep/shell's css.go
 // imports it and the extractor compiles that file natively, so theme is
 // reachable all the same and both stylesheets ship.
-func TestExtractAll_ProbeMissingTagStillShipsAssetImports(t *testing.T) {
+func TestExtractAll_ProbeMissingNativeGraphStillShipsAssetImports(t *testing.T) {
 	appDir, _, finder := setupBrowserOnlyProject(t)
 
 	e := sitec.New(appDir)
@@ -348,14 +344,13 @@ func TestExtractAll_ProbeMissingTagStillShipsAssetImports(t *testing.T) {
 	e.SetFinder(finder)
 
 	lister := func(rootDir, pattern, goos, goarch string) ([]string, error) {
+		if goos == "" {
+			return nil, nil // the native graph is missed
+		}
 		args := []string{"list", "-e", "-deps"}
 		cmd := exec.Command("go")
 		cmd.Dir = rootDir
-		cmd.Env = os.Environ()
-		if goos != "" {
-			args = append(args, "-tags=browser")
-			cmd.Env = append(cmd.Env, "GOOS="+goos, "GOARCH="+goarch)
-		}
+		cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+goarch)
 		cmd.Args = append([]string{"go"}, append(args, pattern)...)
 		out, err := cmd.Output()
 		if err != nil {

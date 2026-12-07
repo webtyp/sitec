@@ -37,7 +37,7 @@ func TestWasmBuild_FailsIfLocalPackageHasNoMain(t *testing.T) {
 // instead of guessing a default (the page itself is never WebAssembly).
 func TestWasmBuild_RequiresPackageAndOutputName(t *testing.T) {
 	for _, opts := range []sitec.WasmBuildOptions{{Runtime: js.RuntimeTinyGo}, {Package: "./x", Runtime: js.RuntimeTinyGo}, {OutputName: "x", Runtime: js.RuntimeTinyGo}} {
-		if _, err := sitec.NewWasmBuilder(opts).Build(t.TempDir()); err == nil || !strings.Contains(err.Error(), "Package and OutputName") {
+		if _, err := sitec.NewWasmBuilder(opts).Build(t.TempDir()); err == nil || !strings.Contains(err.Error(), "a Package and an OutputName") {
 			t.Errorf("opts %+v: want the required-fields error, got: %v", opts, err)
 		}
 	}

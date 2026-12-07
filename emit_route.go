@@ -56,7 +56,7 @@ func (c *Compiler) routeAssets(a *Assets, isRoot, isFramework bool) error {
 		case isFramework:
 			c.fromCss = &rootCandidate{name: a.ModuleName, css: a.RootCSS}
 		default:
-			return fmt.Err("module", a.ModuleName, "declares RootCSS() but is neither the root project nor", cssModulePath, "— rejected instead of silently ignored, since serving it would silently swap in the wrong theme")
+			return fmt.Err("sitec: a RootCSS() theme comes only from the root project or", codeCSSLibrary, "— refused in", a.ModuleName, "so the wrong theme is never served")
 		}
 	}
 

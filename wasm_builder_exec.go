@@ -23,9 +23,6 @@ import (
 // with goesm (BuildESModule); WebAssembly is only for Web Workers and the edge.
 const defaultBrowserEntry = "web/browser/main.go"
 
-// browserBuildTag is the destination tag of the browser binary (reach.go probes it).
-const browserBuildTag = "browser"
-
 // localPackagePrefix marks a WasmBuildOptions.Package inside the project
 // ("./web/edge"); anything else is an import path ("webtyp.com/pdf/webworker").
 const localPackagePrefix = "./"
@@ -150,11 +147,11 @@ const (
 	mainFile = "main.go"
 	wasmExt  = ".wasm"
 
-	msgWasmOptionsRequired = "sitec: WasmBuildOptions needs Package and OutputName"
-	msgWasmRuntimeRequired = "sitec: WasmBuildOptions needs Runtime: js.RuntimeTinyGo or js.RuntimeGo"
+	msgWasmOptionsRequired = "sitec: give WasmBuildOptions a Package and an OutputName"
+	msgWasmRuntimeRequired = "sitec: choose the Runtime of WasmBuildOptions (js.RuntimeTinyGo or js.RuntimeGo)"
 	msgGoHasNoWasmSIMD     = "sitec: SIMD needs TinyGo: Go has no WebAssembly SIMD"
-	msgBrowserEncodingJSON = "sitec: the browser code imports encoding/json (use webtyp.com/json); imported by:"
-	msgBrowserServerOnly   = "sitec: the browser code imports a server-only package"
+	msgBrowserEncodingJSON = "sitec: encoding/json reached the page (use webtyp.com/json); it comes from"
+	msgBrowserServerOnly   = "sitec: a server-only package reached the page:"
 	msgImportedBy          = "imported by:"
 	msgBackendInBrowser    = "sitec: backend code reached the browser:"
 	msgBuildAssetsShipped  = "sitec: build-time code reached a shipped module:"
@@ -240,7 +237,7 @@ func BuildBrowserModule(pkgDir string) ([]byte, error) {
 func buildModule(pkgDir string) (*goesm.Result, error) {
 	res, err := goesm.Build(goesm.Options{Dir: pkgDir, ShortNames: true})
 	if err != nil {
-		return nil, fmt.Err("goesm: ", err)
+		return nil, fmt.Err("sitec: goesm could not build the page script:", err)
 	}
 	// The browser and the edge decode with webtyp.com/json: encoding/json
 	// brings reflect and the standard library's decoder into the module.
@@ -256,7 +253,7 @@ func buildModule(pkgDir string) (*goesm.Result, error) {
 func minifyModule(code []byte) ([]byte, error) {
 	var b bytes.Buffer
 	if err := jsmin.Minify(minify.New(), &b, bytes.NewReader(code), nil); err != nil {
-		return nil, fmt.Err("minify goesm module: ", err)
+		return nil, fmt.Err("sitec: the page script could not be minified:", err)
 	}
 	return b.Bytes(), nil
 }

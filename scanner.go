@@ -79,7 +79,7 @@ func (s *scanner) scanFile(path string) (fileFeatures, error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, path, nil, 0)
 	if err != nil {
-		return fileFeatures{}, fmt.Err("failed to parse file:", err)
+		return fileFeatures{}, fmt.Err("sitec: a Go file of the package has a syntax error:", err)
 	}
 
 	imports := make(map[string]bool)
@@ -172,7 +172,7 @@ func (s *scanner) scanPackage(dir string) (packageFeatures, error) {
 		if os.IsNotExist(err) {
 			return packageFeatures{}, nil
 		}
-		return packageFeatures{}, fmt.Err("failed to read dir:", err)
+		return packageFeatures{}, fmt.Err("sitec: the files of the package cannot be listed:", err)
 	}
 
 	agg := packageFeatures{

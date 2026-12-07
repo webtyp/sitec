@@ -265,10 +265,10 @@ func Build(rootDir, outDir string, opts ...Option) error {
 	}
 
 	if err := os.RemoveAll(outPath); err != nil {
-		return fmt.Err("sitec: error cleaning output directory:", err)
+		return fmt.Err("sitec: emptying the build folder failed:", err)
 	}
 	if err := os.MkdirAll(outPath, 0755); err != nil {
-		return fmt.Err("sitec: error creating output directory:", err)
+		return fmt.Err("sitec: the build folder cannot be created:", err)
 	}
 
 	// OutputDir carries outPath (already absolute), never the raw outDir:

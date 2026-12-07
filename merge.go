@@ -69,32 +69,28 @@ func MergeResultsFor(modulePath string, results map[string]CollectorOutput) (Col
 		}
 		if out.Fonts.Family() != "" {
 			if fontsFrom != "" {
-				return CollectorOutput{}, false, fmt.Err("ssr: multiple Fonts() declarations:",
-					fontsFrom, "and", p, "— only one package per module may declare Fonts()")
+				return CollectorOutput{}, false, errDeclaredTwice(declFonts, fontsFrom, p)
 			}
 			merged.Fonts = out.Fonts
 			fontsFrom = p
 		}
 		if out.Site != nil {
 			if siteFrom != "" {
-				return CollectorOutput{}, false, fmt.Err("ssr: multiple RenderSite() declarations:",
-					siteFrom, "and", p, "— only one package per module may declare RenderSite()")
+				return CollectorOutput{}, false, errDeclaredTwice(declRenderSite, siteFrom, p)
 			}
 			merged.Site = out.Site
 			siteFrom = p
 		}
 		if out.PWA != nil {
 			if pwaFrom != "" {
-				return CollectorOutput{}, false, fmt.Err("ssr: multiple PWA() declarations:",
-					pwaFrom, "and", p, "— only one package per module may declare PWA()")
+				return CollectorOutput{}, false, errDeclaredTwice(declPWA, pwaFrom, p)
 			}
 			merged.PWA = out.PWA
 			pwaFrom = p
 		}
 		if out.ArtifactSources != nil {
 			if artifactsFrom != "" {
-				return CollectorOutput{}, false, fmt.Err("ssr: multiple ArtifactSources() declarations:",
-					artifactsFrom, "and", p, "— only one package per module may declare ArtifactSources()")
+				return CollectorOutput{}, false, errDeclaredTwice(declArtifactSources, artifactsFrom, p)
 			}
 			merged.ArtifactSources = out.ArtifactSources
 			artifactsFrom = p
@@ -148,4 +144,17 @@ func layersEqual(a, b []string) bool {
 		}
 	}
 	return true
+}
+
+// The package functions one package per module may declare; data inside a message, never a key.
+var (
+	declFonts           = "Fonts()"
+	declRenderSite      = "RenderSite()"
+	declPWA             = "PWA()"
+	declArtifactSources = "ArtifactSources()"
+)
+
+// errDeclaredTwice: two packages of one module declare the same package function.
+func errDeclaredTwice(function, first, second string) error {
+	return fmt.Err("ssr: only one package per module may declare", function, "— found in", first, "/", second)
 }

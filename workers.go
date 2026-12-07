@@ -139,32 +139,26 @@ func projectWorkers(root string) ([]WebWorker, error) {
 // (the standard library has no Module and the project's own packages are Main).
 const depsWithDirFormat = `{{if .Module}}{{if not .Module.Main}}{{.ImportPath}}{{"\t"}}{{.Dir}}{{end}}{{end}}`
 
-// libraryWorkers finds, in the union of every build graph of the project (the same targets and
-// destination tags reach.go probes), the packages that ship webworker/main.go.
+// libraryWorkers finds, in the union of every build graph of the project (the same targets reach.go
+// probes), the packages that ship webworker/main.go.
 func libraryWorkers(root string, tc Toolchain) ([]WebWorker, error) {
 	dirs := make(map[string]string)
 	for _, target := range buildTargets {
-		for _, tags := range destinationTags {
-			args := []string{"-e", "-deps", "-f", depsWithDirFormat}
-			if tags != "" {
-				args = append(args, "-tags="+tags)
-			}
-			args = append(args, "./...")
-			var data []byte
-			var err error
-			if target.GOOS != "" {
-				data, err = tc.ListEnv(root, []string{"GOOS=" + target.GOOS, "GOARCH=" + target.GOARCH}, args...)
-			} else {
-				data, err = tc.List(root, args...)
-			}
-			if err != nil {
-				return nil, err
-			}
-			for _, line := range strings.Split(string(data), "\n") {
-				importPath, dir, ok := strings.Cut(strings.TrimSpace(line), "\t")
-				if ok && dir != "" {
-					dirs[importPath] = dir
-				}
+		args := []string{"-e", "-deps", "-f", depsWithDirFormat, "./..."}
+		var data []byte
+		var err error
+		if target.GOOS != "" {
+			data, err = tc.ListEnv(root, []string{"GOOS=" + target.GOOS, "GOARCH=" + target.GOARCH}, args...)
+		} else {
+			data, err = tc.List(root, args...)
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, line := range strings.Split(string(data), "\n") {
+			importPath, dir, ok := strings.Cut(strings.TrimSpace(line), "\t")
+			if ok && dir != "" {
+				dirs[importPath] = dir
 			}
 		}
 	}

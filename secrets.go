@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	msgSecretInScript    = "sitec: the browser script"
+	msgSecretInScript    = "sitec: the downloaded script"
 	msgContainsSecret    = "contains the value of the secret"
 	msgSecretInScriptFix = "declared in config/deploy.go; a secret is read at run time by the server, never written in code the browser downloads (skill secrets)"
 	msgSecretTooShort    = "sitec: not searched in the browser script, value shorter than"

@@ -40,46 +40,47 @@ import (
 // asset paths, exactly as before — that is the case every existing app is in.
 const ShellPath = "/app/"
 
-// Diagnostics are built word by word through lang.Translate so each term can
-// be looked up in the dictionary (webtyp/fmt/lang). Identifiers, symbols and
-// runtime values are passed as single arguments: they are never translated.
-const msgPrefix = "sitec:"
+// Code names, paths and runtime values inside a diagnostic are data (variables), never dictionary keys: each
+// diagnostic is whole sentences, translated once.
+var (
+	codeRenderSite  = "RenderSite()"
+	codeRenderPages = "RenderPages()"
+	codeBuildConfig = "BuildConfig"
+	codePWA         = "PWA()"
+	codeCSSLibrary  = cssModulePath
+	pathLogo        = logoFile
+	pageFavicon     = faviconDocs
+)
 
 func msgSiteNonRoot(moduleName string) string {
-	return lang.Translate(msgPrefix, "module", moduleName, "declares", "RenderSite()",
-		"but", "is", "not", "the", "root", "project", "—", "only", "the", "root",
-		"describes", "the", "site;", "ignored").String()
+	return lang.Translate("sitec: the module", moduleName, "declares", codeRenderSite,
+		"yet only the root project describes the site, so it is ignored").String()
 }
 
 func msgTwoRootSites(first, second string) string {
-	return lang.Translate(msgPrefix, "RenderSite()", "declared", "by", "two", "root",
-		"modules:", first, "and", second).String()
+	return lang.Translate("sitec: two root modules declare", codeRenderSite, "—", first, "/", second).String()
 }
 
 func msgSiteURLPrecedence(siteURL, callerURL string) string {
-	return lang.Translate(msgPrefix, "warning:", "RenderSite()", "declares", "URL", siteURL,
-		"and", "BuildConfig", "carries", callerURL, "—", "the", "project", "wins").String()
+	return lang.Translate("sitec: the site address of", codeRenderSite, siteURL,
+		"differs from", codeBuildConfig, callerURL, "— the one of the project is used").String()
 }
 
 func msgSiteWithoutPages() string {
-	return lang.Translate(msgPrefix, "the", "project", "declares", "RenderSite()",
-		"(it", "is", "a", "static", "site)", "but", "no", "module", "declares",
-		"RenderPages():", "the", "output", "would", "be", "an", "application", "shell,",
-		"not", "a", "site").String()
+	return lang.Translate("sitec: this static site has", codeRenderSite, "but no module has", codeRenderPages,
+		"— the output would be an application shell instead of a site").String()
 }
 
 func msgStaticAbsent(path string) string {
-	return lang.Translate(msgPrefix, "static", "asset", "declared", "and", "missing:", path).String()
+	return lang.Translate("sitec: a declared static file is missing:", path).String()
 }
 
 func msgPWANonRoot(moduleName string) string {
-	return lang.Translate(msgPrefix, "only", "the", "root", "module", "may", "declare",
-		"PWA();", "it", "is", "declared", "by", moduleName).String()
+	return lang.Translate("sitec: the root module alone can hold", codePWA, "— found in", moduleName).String()
 }
 
 func msgPWAWithoutIcon() string {
-	return lang.Translate(msgPrefix, "the", "project", "declares", "PWA();", "but", "has", "no",
-		"icon", "—", "the", "install", "icons", "come", "from", logoFile).String()
+	return lang.Translate("sitec: the installable app of", codePWA, "needs an icon at", pathLogo).String()
 }
 
 // logoFile is the one place an app's icon lives (D57), relative to the project root. logoSVGFile
@@ -92,15 +93,13 @@ const (
 )
 
 func msgEmptyExtraction() string {
-	return lang.Translate(msgPrefix, "empty", "extraction:", "no", "module", "contributed",
-		"assets").String()
+	return lang.Translate("sitec: no module gave any asset to the build").String()
 }
 
 // msgNoLogo is the single notice of an app without an icon, with the page that explains it. A module
 // is never told: it has no icon of its own.
 func msgNoLogo() string {
-	return lang.Translate(msgPrefix, "this", "app", "has", "no", "icon:", "pages", "will", "have", "none.",
-		"Add", logoFile, "(square,", "512", "px", "or", "more)", "—", faviconDocs).String()
+	return lang.Translate("sitec: no icon yet, so the pages show none. Put a square picture of at least 512 px at", pathLogo, "—", pageFavicon).String()
 }
 
 type Compiler struct {
@@ -470,9 +469,9 @@ func (c *Compiler) routeExtractedAssets(all []*Assets) error {
 			outPath, _ := normalizePagePath(p.Path)
 			if existingOwner, exists := pageOwners[outPath]; exists {
 				if existingOwner == a.ModuleName {
-					return fmt.Err("ssr: page collision in module", a.ModuleName, ": multiple pages with path", p.Path)
+					return fmt.Err("ssr: one module gives the same page path twice:", a.ModuleName, p.Path)
 				}
-				return fmt.Err("ssr: page collision at", p.Path, ": declared by module", existingOwner, "and module", a.ModuleName)
+				return fmt.Err("ssr: two modules claim the page", p.Path, "—", existingOwner, "/", a.ModuleName)
 			}
 			pageOwners[outPath] = a.ModuleName
 		}
@@ -862,7 +861,7 @@ func (c *Compiler) recordWrite(outPath string, content []byte, mediatype string)
 
 func writeTo(fs FS, outPath, fullPath string, content []byte, mediatype string) error {
 	if fs == nil {
-		return fmt.Err("Write", outPath, ": no FS configured")
+		return fmt.Err("sitec: nowhere to write the file, the compiler has no file system:", outPath)
 	}
 	return fs.Write(fullPath, content, mediatype)
 }

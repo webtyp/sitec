@@ -44,7 +44,7 @@ func Deploy() deploy.Plan {
 	if err == nil {
 		t.Fatal("release built a script that holds a declared secret")
 	}
-	if msg := err.Error(); !strings.Contains(msg, "browser script") || !strings.Contains(msg, "LEAK_API_TOKEN") || strings.Contains(msg, token) {
+	if msg := err.Error(); !strings.Contains(msg, "downloaded script") || !strings.Contains(msg, "LEAK_API_TOKEN") || strings.Contains(msg, token) {
 		t.Fatalf("error must name the key and never the value: %v", err)
 	}
 }
