@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 // TestModuleHTMLInsideApp es la traba del plan: el RenderHTML() de un módulo
