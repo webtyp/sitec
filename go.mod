@@ -12,7 +12,7 @@ require (
 	webtyp.com/font v0.0.5
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.36
-	webtyp.com/image v0.1.27
+	webtyp.com/image v0.1.30
 	webtyp.com/js v0.1.11
 	webtyp.com/keyring v0.2.10
 	webtyp.com/lang v0.1.22
