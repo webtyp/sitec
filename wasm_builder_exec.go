@@ -174,6 +174,12 @@ const (
 // graph that holds one of them is pulling a server library into the page.
 var serverOnly = []string{"net", "net/http", "database/sql", "os/exec"}
 
+// fileSystemOnly are the standard library packages that reach the disk. TinyGo compiles them for wasm with empty
+// bodies, so a server function left in a shared package would ship and fail at run time instead of at build time.
+// Only a direct import counts: the standard library itself reaches os on wasm (crypto/sha256 does), and that is
+// not server code.
+var fileSystemOnly = []string{"os", "io/fs", "path/filepath"}
+
 // langPreload loads the webtyp-lang dictionary the page's meta names before
 // the module runs.
 const langPreload = "const __wtLangMeta=document.querySelector('meta[name=\"webtyp-lang\"]');if(__wtLangMeta&&__wtLangMeta.content){try{const __r=await fetch(__wtLangMeta.content);if(__r.ok)self.__webtypLang=await __r.json();}catch{}}\n"
@@ -208,7 +214,7 @@ func BuildESModule(pkgDir string) ([]byte, error) {
 
 // BuildBrowserModule is BuildESModule for the page (web/browser): it also
 // fails when the browser graph reaches a server-only package (net, net/http,
-// database/sql, os/exec), naming the library that brings it, so no server
+// database/sql, os/exec; os, io/fs and path/filepath when a non-standard package imports them itself), naming the library that brings it, so no server
 // library needs a build tag to stay out of the page.
 func BuildBrowserModule(pkgDir string) ([]byte, error) {
 	res, err := buildModule(pkgDir)
@@ -217,6 +223,11 @@ func BuildBrowserModule(pkgDir string) ([]byte, error) {
 	}
 	for _, pkg := range serverOnly {
 		if by := importers(res.ImportedBy, pkg); len(by) > 0 {
+			return nil, fmt.Err(msgBrowserServerOnly, pkg, msgImportedBy, strings.Join(by, ", "))
+		}
+	}
+	for _, pkg := range fileSystemOnly {
+		if by := directImporters(res.ImportedBy, pkg); len(by) > 0 {
 			return nil, fmt.Err(msgBrowserServerOnly, pkg, msgImportedBy, strings.Join(by, ", "))
 		}
 	}
@@ -269,6 +280,18 @@ func importers(importedBy map[string][]string, pkg string) []string {
 				queue = append(queue, by)
 				continue
 			}
+			out = append(out, by)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// directImporters are the packages outside the standard library that import pkg themselves, sorted.
+func directImporters(importedBy map[string][]string, pkg string) []string {
+	var out []string
+	for _, by := range importedBy[pkg] {
+		if !isStdlib(by) {
 			out = append(out, by)
 		}
 	}

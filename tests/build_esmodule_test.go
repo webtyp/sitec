@@ -93,6 +93,24 @@ func TestBuildBrowserModule_RefusesServerOnly(t *testing.T) {
 	}
 }
 
+// TestBuildBrowserModule_RefusesFileSystem fails the page build when a shared package reads the disk: TinyGo
+// compiles os for wasm with empty bodies, so without the lock the call would ship and fail only at run time.
+func TestBuildBrowserModule_RefusesFileSystem(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, src string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("go.mod", "module example.com/page\n\ngo 1.27\n")
+	write("main.go", "package main\n\nimport \"os\"\n\nfunc main() { _, _ = os.ReadFile(\"x\") }\n")
+
+	_, err := sitec.BuildBrowserModule(dir)
+	if err == nil || !strings.Contains(err.Error(), "server-only") || !strings.Contains(err.Error(), "example.com/page") {
+		t.Fatalf("err = %v, want server-only naming example.com/page", err)
+	}
+}
+
 // TestBuildBrowserModule_AllowsPlainPage keeps a page without server packages
 // building.
 func TestBuildBrowserModule_AllowsPlainPage(t *testing.T) {
