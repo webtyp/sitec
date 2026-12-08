@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	golang.org/x/mod v0.41.0
 	webtyp.com/artifacts v0.1.20
-	webtyp.com/css v0.4.38
+	webtyp.com/css v0.4.39
 	webtyp.com/deploy v0.2.120
 	webtyp.com/dom v0.13.38
 	webtyp.com/fmt v1.0.4
