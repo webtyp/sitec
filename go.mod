@@ -13,13 +13,13 @@ require (
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.36
 	webtyp.com/image v0.1.30
-	webtyp.com/js v0.1.11
+	webtyp.com/js v0.1.12
 	webtyp.com/keyring v0.2.10
 	webtyp.com/lang v0.1.22
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
-	webtyp.com/router v0.5.20
+	webtyp.com/router v0.5.22
 	webtyp.com/svg v0.3.45
 	webtyp.com/tinygo v1.0.2
 )

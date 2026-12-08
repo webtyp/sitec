@@ -23,6 +23,7 @@ type CSPManifest struct {
 	ScriptHashes        []string `json:"script_hashes"`
 	BlobWorkers         bool     `json:"blob_workers,omitempty"`
 	BlobMedia           bool     `json:"blob_media,omitempty"`
+	Camera              bool     `json:"camera,omitempty"`
 	CrossOriginIsolated bool     `json:"cross_origin_isolated,omitempty"`
 }
 
@@ -176,6 +177,7 @@ func (c *Compiler) refreshSecurityAssetsLocked() {
 		ScriptHashes:        []string{},
 		BlobWorkers:         c.blobWorkers,
 		BlobMedia:           c.blobMedia,
+		Camera:              c.camera,
 		CrossOriginIsolated: c.crossOriginIsolated,
 	}
 	if jsSRI != "" {

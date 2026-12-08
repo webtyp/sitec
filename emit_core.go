@@ -130,6 +130,7 @@ type Compiler struct {
 	jsIsModule          bool
 	blobWorkers         bool
 	blobMedia           bool
+	camera              bool
 	crossOriginIsolated bool
 	esmCache            *esmPkgCache
 	standaloneOwners    map[string][]string // module name -> list of standalone asset names (outputs)

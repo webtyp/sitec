@@ -105,7 +105,7 @@ func TestEmitCSPManifest_DeclaresScriptCapabilities(t *testing.T) {
 	env := setupTestEnv("csp_caps", t)
 	am := env.AssetsHandler
 	if err := am.UpdateSSRModule("wllama", "", []*js.Script{
-		{Name: "wllama.js", Content: "export const ok = 1;", Module: true, BlobWorker: true, BlobMedia: true, CrossOriginIsolated: true},
+		{Name: "wllama.js", Content: "export const ok = 1;", Module: true, BlobWorker: true, BlobMedia: true, Camera: true, CrossOriginIsolated: true},
 	}, "", nil); err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestEmitCSPManifest_DeclaresScriptCapabilities(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatalf("unmarshal csp.json: %v", err)
 	}
-	if !m.BlobWorkers || !m.BlobMedia || !m.CrossOriginIsolated {
-		t.Fatalf("csp.json = %+v, want BlobWorkers=true BlobMedia=true CrossOriginIsolated=true", m)
+	if !m.BlobWorkers || !m.BlobMedia || !m.Camera || !m.CrossOriginIsolated {
+		t.Fatalf("csp.json = %+v, want BlobWorkers=true BlobMedia=true Camera=true CrossOriginIsolated=true", m)
 	}
 }

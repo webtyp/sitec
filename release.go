@@ -116,6 +116,7 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 					if err := json.Unmarshal(art.Content, &prev); err == nil {
 						manifest.BlobWorkers = prev.BlobWorkers
 						manifest.BlobMedia = prev.BlobMedia
+						manifest.Camera = prev.Camera
 						manifest.CrossOriginIsolated = prev.CrossOriginIsolated
 					}
 					break

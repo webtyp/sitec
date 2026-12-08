@@ -44,6 +44,7 @@ type ScriptOutput struct {
 	Module              bool
 	BlobWorker          bool
 	BlobMedia           bool
+	Camera              bool
 	CrossOriginIsolated bool
 }
 
