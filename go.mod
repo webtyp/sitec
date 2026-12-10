@@ -44,7 +44,7 @@ require (
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/model v0.2.32 // indirect
+	webtyp.com/model v0.2.33 // indirect
 	webtyp.com/time v0.6.8 // indirect
 	webtyp.com/webauthn v0.1.16 // indirect
 )
