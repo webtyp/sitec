@@ -7,7 +7,7 @@ require (
 	webtyp.com/artifacts v0.1.20
 	webtyp.com/css v0.4.40
 	webtyp.com/deploy v0.2.120
-	webtyp.com/dom v0.13.40
+	webtyp.com/dom v0.13.41
 	webtyp.com/fmt v1.0.4
 	webtyp.com/font v0.0.5
 	webtyp.com/goesm v0.1.3
