@@ -10,7 +10,7 @@ require (
 	webtyp.com/deploy v0.2.120
 	webtyp.com/dom v0.13.41
 	webtyp.com/fmt v1.0.5
-	webtyp.com/font v0.0.5
+	webtyp.com/font v0.0.7
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.36
 	webtyp.com/image v0.1.30
