@@ -11,6 +11,7 @@ import (
 
 	"webtyp.com/lang"
 	"webtyp.com/pwa"
+	pwabuild "webtyp.com/pwa/buildassets"
 	"webtyp.com/svg"
 )
 
@@ -120,7 +121,7 @@ var hashedBaseNames = []string{spriteBaseName, langBaseName}
 func (c *Compiler) upsertHashedAssetLocked(slot **asset, baseName, mediatype string, content []byte) string {
 	hashedName := ""
 	if len(content) > 0 {
-		hashedName = pwa.HashedName(baseName, content)
+		hashedName = pwabuild.HashedName(baseName, content)
 	}
 	if *slot != nil {
 		old := (*slot).outputPath

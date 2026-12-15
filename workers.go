@@ -18,7 +18,7 @@ const WorkersDir = "web/webworkers"
 
 // LibraryWorkerDir is the folder where a library ships its Web Worker binary:
 // webtyp.com/pdf has pdf/webworker/main.go and becomes /pdf.wasm + /pdf.worker.js in every
-// app whose build reaches webtyp.com/pdf.
+// app whose build reaches a package of the webtyp.com/pdf module (pdf/frontend included).
 const LibraryWorkerDir = "webworker"
 
 var workerNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
@@ -135,16 +135,18 @@ func projectWorkers(root string) ([]WebWorker, error) {
 	return out, nil
 }
 
-// depsWithDirFormat prints "<import path>\t<dir>" for every dependency outside the main module
+// depModulesFormat prints "<module path>\t<module dir>" for every package outside the main module
 // (the standard library has no Module and the project's own packages are Main).
-const depsWithDirFormat = `{{if .Module}}{{if not .Module.Main}}{{.ImportPath}}{{"\t"}}{{.Dir}}{{end}}{{end}}`
+const depModulesFormat = `{{if .Module}}{{if not .Module.Main}}{{.Module.Path}}{{"\t"}}{{.Module.Dir}}{{end}}{{end}}`
 
 // libraryWorkers finds, in the union of every build graph of the project (the same targets reach.go
-// probes), the packages that ship webworker/main.go.
+// probes), the library modules that ship webworker/main.go at their root. Reaching any package of
+// the module counts: the build usually reaches only the library's browser client (webtyp.com/pdf/frontend),
+// which is what starts the Worker.
 func libraryWorkers(root string, tc Toolchain) ([]WebWorker, error) {
 	dirs := make(map[string]string)
 	for _, target := range buildTargets {
-		args := []string{"-e", "-deps", "-f", depsWithDirFormat, "./..."}
+		args := []string{"-e", "-deps", "-f", depModulesFormat, "./..."}
 		var data []byte
 		var err error
 		if target.GOOS != "" {
@@ -156,14 +158,14 @@ func libraryWorkers(root string, tc Toolchain) ([]WebWorker, error) {
 			return nil, err
 		}
 		for _, line := range strings.Split(string(data), "\n") {
-			importPath, dir, ok := strings.Cut(strings.TrimSpace(line), "\t")
+			modPath, dir, ok := strings.Cut(strings.TrimSpace(line), "\t")
 			if ok && dir != "" {
-				dirs[importPath] = dir
+				dirs[modPath] = dir
 			}
 		}
 	}
 	var out []WebWorker
-	for importPath, dir := range dirs {
+	for modPath, dir := range dirs {
 		mainPath := filepath.Join(dir, LibraryWorkerDir, mainFile)
 		if _, err := os.Stat(mainPath); err != nil {
 			continue
@@ -172,7 +174,7 @@ func libraryWorkers(root string, tc Toolchain) ([]WebWorker, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, WebWorker{Name: path.Base(importPath), Package: importPath + "/" + LibraryWorkerDir, Runtime: rt})
+		out = append(out, WebWorker{Name: path.Base(modPath), Package: modPath + "/" + LibraryWorkerDir, Runtime: rt})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil

@@ -3,6 +3,7 @@ package sitec_test
 import (
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -225,19 +226,25 @@ func TestWorkers_NoWorkersNoOutput(t *testing.T) {
 }
 
 // writeWorkerLibrary writes, next to root, a library module example.com/<name> that ships
-// webworker/main.go, requires it from the app with a replace and, when imported, makes an app
-// package import it.
-func writeWorkerLibrary(t *testing.T, root, name string, imported bool) {
+// webworker/main.go and a frontend/ package (its browser client), requires it from the app with a
+// replace and, when importPkg is not "", makes an app package import importPkg ("" = the library's
+// root package, "frontend" = its client).
+func writeWorkerLibrary(t *testing.T, root, name string, imported bool, importPkg string) {
 	t.Helper()
 	libDir := filepath.Join(filepath.Dir(root), "lib-"+name)
 	modPath := "example.com/" + name
 	files := map[string]string{
-		filepath.Join(libDir, "go.mod"):               "module " + modPath + "\n\ngo 1.22\n",
-		filepath.Join(libDir, name+".go"):             "package " + name + "\n\nfunc Ready() bool { return true }\n",
-		filepath.Join(libDir, "webworker", "main.go"): "//go:build wasm && tinygo\n\npackage main\n\nfunc main() {}\n",
+		filepath.Join(libDir, "go.mod"):                  "module " + modPath + "\n\ngo 1.22\n",
+		filepath.Join(libDir, name+".go"):                "package " + name + "\n\nfunc Ready() bool { return true }\n",
+		filepath.Join(libDir, "webworker", "main.go"):    "//go:build wasm && tinygo\n\npackage main\n\nfunc main() {}\n",
+		filepath.Join(libDir, "frontend", "frontend.go"): "package frontend\n\nfunc Ready() bool { return true }\n",
 	}
 	if imported {
-		files[filepath.Join(root, "uses"+name, "uses.go")] = "package uses" + name + "\n\nimport \"" + modPath + "\"\n\nvar _ = " + name + ".Ready\n"
+		pkg, ident := modPath, name
+		if importPkg != "" {
+			pkg, ident = modPath+"/"+importPkg, path.Base(importPkg)
+		}
+		files[filepath.Join(root, "uses"+name, "uses.go")] = "package uses" + name + "\n\nimport \"" + pkg + "\"\n\nvar _ = " + ident + ".Ready\n"
 	}
 	for p, src := range files {
 		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
@@ -264,7 +271,7 @@ func writeWorkerLibrary(t *testing.T, root, name string, imported bool) {
 func TestFindWebWorkers_LibraryReachedByTheBuild(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "app")
 	writeWorkerFixture(t, root, "")
-	writeWorkerLibrary(t, root, "pdflib", true)
+	writeWorkerLibrary(t, root, "pdflib", true, "")
 
 	workers, err := sitec.FindWebWorkers(root, sitec.NewExecToolchain())
 	if err != nil {
@@ -287,11 +294,27 @@ func TestFindWebWorkers_LibraryReachedByTheBuild(t *testing.T) {
 	}
 }
 
+// A library reached only through its browser client (a subpackage, as webtyp.com/pdf/frontend) still
+// ships its Worker: the client is what starts it.
+func TestFindWebWorkers_LibraryReachedThroughASubpackage(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "app")
+	writeWorkerFixture(t, root, "")
+	writeWorkerLibrary(t, root, "pdflib", true, "frontend")
+
+	workers, err := sitec.FindWebWorkers(root, sitec.NewExecToolchain())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(workers) != 1 || workers[0] != (sitec.WebWorker{Name: "pdflib", Package: "example.com/pdflib/webworker", Runtime: js.RuntimeTinyGo}) {
+		t.Fatalf("FindWebWorkers = %+v, want the pdflib Web Worker", workers)
+	}
+}
+
 // A library the build does not reach ships nothing, even if it is in go.mod.
 func TestFindWebWorkers_UnreachedLibraryShipsNothing(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "app")
 	writeWorkerFixture(t, root, "")
-	writeWorkerLibrary(t, root, "pdflib", false)
+	writeWorkerLibrary(t, root, "pdflib", false, "")
 
 	workers, err := sitec.FindWebWorkers(root, sitec.NewExecToolchain())
 	if err != nil {
@@ -306,7 +329,7 @@ func TestFindWebWorkers_UnreachedLibraryShipsNothing(t *testing.T) {
 func TestFindWebWorkers_DuplicateNameIsAnError(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "app")
 	writeWorkerFixture(t, root, "pdflib")
-	writeWorkerLibrary(t, root, "pdflib", true)
+	writeWorkerLibrary(t, root, "pdflib", true, "")
 
 	_, err := sitec.FindWebWorkers(root, sitec.NewExecToolchain())
 	if err == nil || !strings.Contains(err.Error(), "./"+sitec.WorkersDir+"/pdflib") || !strings.Contains(err.Error(), "example.com/pdflib/webworker") {

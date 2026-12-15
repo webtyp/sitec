@@ -11,7 +11,7 @@ renderizador — pensado para CI/CD tanto como para el arnés de desarrollo.
 ```
 sitec              # ayuda, exit 0
 sitec build -o dir # compila y escribe la salida
-sitec check        # valida sin escribir nada (puerta de CI)
+sitec check        # valida la extracción y arma los scripts de web/browser y web/edge sin escribir nada (puerta de CI)
 ```
 
 stdout entrega datos (manifiesto JSON); stderr entrega logs.

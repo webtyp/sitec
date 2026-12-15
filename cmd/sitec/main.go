@@ -40,7 +40,7 @@ func printHelp() {
 	fmt.Println()
 	fmt.Println("Comandos:")
 	fmt.Println("  build [-o dir]   Corre el pipeline completo y escribe la salida")
-	fmt.Println("  check            Valida la extracción sin escribir nada")
+	fmt.Println("  check            Valida la extracción y arma los scripts de web/browser y web/edge sin escribir nada")
 	fmt.Println("  help             Muestra esta ayuda")
 	fmt.Println()
 	fmt.Println("Opciones para build:")

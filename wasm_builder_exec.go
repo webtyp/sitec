@@ -14,14 +14,17 @@ import (
 	"webtyp.com/js"
 	"webtyp.com/minify/v2"
 	jsmin "webtyp.com/minify/v2/js"
-	"webtyp.com/pwa"
+	pwabuild "webtyp.com/pwa/buildassets"
 	"webtyp.com/tinygo"
 )
 
 // defaultBrowserEntry is the browser main, relative to the project root: one
 // main per folder, the folder is the binary. It always compiles to an ES Module
 // with goesm (BuildESModule); WebAssembly is only for Web Workers and the edge.
-const defaultBrowserEntry = "web/browser/main.go"
+const (
+	defaultBrowserEntry = "web/browser/main.go"
+	defaultEdgeEntry    = "web/edge/main.go"
+)
 
 // localPackagePrefix marks a WasmBuildOptions.Package inside the project
 // ("./web/edge"); anything else is an import path ("webtyp.com/pdf/webworker").
@@ -117,7 +120,7 @@ func (w *defaultWasmBuilder) Build(dir string) (WasmOutput, error) {
 		return WasmOutput{}, err
 	}
 	if w.opts.HashName {
-		wasmFilename = pwa.HashedName(wasmFilename, binary)
+		wasmFilename = pwabuild.HashedName(wasmFilename, binary)
 	}
 	return WasmOutput{Binary: binary, Filename: wasmFilename}, nil
 }

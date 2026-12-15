@@ -531,6 +531,13 @@ func Check(rootDir string, log func(...any)) ([]string, error) {
 		return nil, err
 	}
 
+	if err := checkModuleEntry(root, defaultBrowserEntry, BuildBrowserModule); err != nil {
+		return nil, err
+	}
+	if err := checkModuleEntry(root, defaultEdgeEntry, BuildESModule); err != nil {
+		return nil, err
+	}
+
 	e := New(root)
 	if log != nil {
 		e.SetLog(log)
@@ -569,6 +576,15 @@ func Check(rootDir string, log func(...any)) ([]string, error) {
 	}
 
 	return modules, nil
+}
+
+func checkModuleEntry(root, entry string, build func(string) ([]byte, error)) error {
+	path := filepath.Join(root, filepath.FromSlash(entry))
+	if _, err := os.Stat(path); err != nil {
+		return nil
+	}
+	_, err := build(filepath.Dir(path))
+	return err
 }
 
 func copyStaticAssets(c *Compiler, rootDir string, staticAssets []string) error {

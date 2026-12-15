@@ -10,6 +10,7 @@ import (
 	"webtyp.com/fmt"
 	"webtyp.com/image/favicon"
 	"webtyp.com/pwa"
+	pwabuild "webtyp.com/pwa/buildassets"
 )
 
 // contentHash is the hex SHA-256 of content, 16 characters: the revision of a shell asset.
@@ -34,17 +35,17 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 	copy(out, arts)
 
 	// 1. PWA head and script (only when in.PWA != nil)
-	var app pwa.App
+	var app pwabuild.App
 	var hasPWA bool
 	if in.PWA != nil {
 		hasPWA = true
 		if len(in.Favicons) == 0 {
 			return nil, fmt.Err(msgPWAWithoutIcon())
 		}
-		var icons []pwa.Icon
+		var icons []pwabuild.Icon
 		for _, f := range in.Favicons {
 			if f.Sizes == "192x192" || f.Sizes == "512x512" {
-				icons = append(icons, pwa.Icon{
+				icons = append(icons, pwabuild.Icon{
 					URL:   path.Join("/", f.Name),
 					Sizes: f.Sizes,
 					Type:  f.Mediatype,
@@ -52,7 +53,7 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 			}
 		}
 		var err error
-		app, err = pwa.New(*in.PWA, icons)
+		app, err = pwabuild.New(*in.PWA, icons)
 		if err != nil {
 			return nil, err
 		}
@@ -154,7 +155,7 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 			if art.Path == old {
 				dir := path.Dir(old)
 				base := path.Base(old)
-				newName := pwa.HashedName(base, art.Content)
+				newName := pwabuild.HashedName(base, art.Content)
 				newURL := path.Join(dir, newName)
 				if !strings.HasPrefix(old, "/") {
 					newURL = strings.TrimPrefix(newURL, "./")
@@ -182,7 +183,7 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 
 	// 3. Service worker (only when in.PWA != nil)
 	if hasPWA {
-		var shell []pwa.Asset
+		var shell []pwabuild.Asset
 		for _, art := range out {
 			if art.Path == pwa.ServiceWorkerPath || path.Base(art.Path) == CSPManifestFile {
 				continue
@@ -195,7 +196,7 @@ func finalizeRelease(arts []Artifact, in releaseInput) ([]Artifact, error) {
 			if !strings.HasPrefix(urlPath, "/") {
 				urlPath = path.Join("/", urlPath)
 			}
-			shell = append(shell, pwa.Asset{
+			shell = append(shell, pwabuild.Asset{
 				URL:      urlPath,
 				Revision: contentHash(art.Content),
 			})

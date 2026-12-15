@@ -7,27 +7,28 @@ import (
 
 	"webtyp.com/image/favicon"
 	"webtyp.com/pwa"
+	pwabuild "webtyp.com/pwa/buildassets"
 )
 
 func TestHashedName(t *testing.T) {
 	content1 := []byte("body { color: red; }")
-	name1 := pwa.HashedName("style.css", content1)
+	name1 := pwabuild.HashedName("style.css", content1)
 	if !strings.HasPrefix(name1, "style.") || !strings.HasSuffix(name1, ".css") {
 		t.Fatalf("unexpected name format: %s", name1)
 	}
 
-	name2 := pwa.HashedName("style.css", content1)
+	name2 := pwabuild.HashedName("style.css", content1)
 	if name1 != name2 {
 		t.Fatalf("expected identical hash for identical content: %s vs %s", name1, name2)
 	}
 
 	content2 := []byte("body { color: blue; }")
-	name3 := pwa.HashedName("style.css", content2)
+	name3 := pwabuild.HashedName("style.css", content2)
 	if name1 == name3 {
 		t.Fatalf("expected different hash for changed content: %s", name1)
 	}
 
-	licenseName := pwa.HashedName("LICENSE", content1)
+	licenseName := pwabuild.HashedName("LICENSE", content1)
 	if !strings.HasPrefix(licenseName, "LICENSE.") || strings.Contains(licenseName, ".css") {
 		t.Fatalf("unexpected extensionless hashed name: %s", licenseName)
 	}
@@ -205,7 +206,7 @@ func TestFinalizeRelease_PWAHashesFinalFiles(t *testing.T) {
 		}
 	}
 
-	expectedName := pwa.HashedName("script.js", jsArt.Content)
+	expectedName := pwabuild.HashedName("script.js", jsArt.Content)
 	if jsArt.Path != "/"+expectedName {
 		t.Fatalf("expected JS name to reflect content after register script append: got %s, expected /%s", jsArt.Path, expectedName)
 	}
