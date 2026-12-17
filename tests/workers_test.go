@@ -277,7 +277,7 @@ func TestFindWebWorkers_LibraryReachedByTheBuild(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(workers) != 1 || workers[0] != (sitec.WebWorker{Name: "pdflib", Package: "example.com/pdflib/webworker", Runtime: js.RuntimeTinyGo}) {
+	if len(workers) != 1 || workers[0].Name != "pdflib" || workers[0].Package != "example.com/pdflib/webworker" || workers[0].Runtime != js.RuntimeTinyGo || workers[0].Dir == "" {
 		t.Fatalf("FindWebWorkers = %+v, want the pdflib Web Worker", workers)
 	}
 
@@ -305,7 +305,7 @@ func TestFindWebWorkers_LibraryReachedThroughASubpackage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(workers) != 1 || workers[0] != (sitec.WebWorker{Name: "pdflib", Package: "example.com/pdflib/webworker", Runtime: js.RuntimeTinyGo}) {
+	if len(workers) != 1 || workers[0].Name != "pdflib" || workers[0].Package != "example.com/pdflib/webworker" || workers[0].Runtime != js.RuntimeTinyGo || workers[0].Dir == "" {
 		t.Fatalf("FindWebWorkers = %+v, want the pdflib Web Worker", workers)
 	}
 }

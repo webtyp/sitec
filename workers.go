@@ -28,10 +28,15 @@ const mediaTypeWasm = "application/wasm"
 // WebWorker is one Web Worker the project ships: Name gives /<Name>.wasm and
 // /<Name>.worker.js; Package is what gets compiled ("./web/webworkers/<name>" or
 // "<library>/webworker"), with the Runtime its main.go declares (WorkerRuntime).
+// Dir is where it is compiled: "" for the project's own Workers (the project root), the
+// library's module directory for a library's Worker, so it builds with the library's own
+// go.mod and go.sum (the app imports only the library's client, never the Worker's
+// dependencies) and always matches that client, which comes from the same module.
 type WebWorker struct {
 	Name    string
 	Package string
 	Runtime js.Runtime
+	Dir     string
 }
 
 // tinyGoTag is the build tag TinyGo sets on every build: a Worker's main.go declares its
@@ -174,7 +179,7 @@ func libraryWorkers(root string, tc Toolchain) ([]WebWorker, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, WebWorker{Name: path.Base(modPath), Package: modPath + "/" + LibraryWorkerDir, Runtime: rt})
+		out = append(out, WebWorker{Name: path.Base(modPath), Package: modPath + "/" + LibraryWorkerDir, Runtime: rt, Dir: dir})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
@@ -195,29 +200,33 @@ func (c *Compiler) BuildWorkers() error {
 
 func buildWorkers(root string, c *Compiler, devMode bool, workers []WebWorker) error {
 	for _, w := range workers {
+		at := root
+		if w.Dir != "" {
+			at = w.Dir
+		}
 		base := WasmBuildOptions{Package: w.Package, OutputName: w.Name, Runtime: w.Runtime, Speed: true, HashName: !devMode}
 		var plain, simd string
 		var err error
 		switch {
 		case w.Runtime == js.RuntimeGo:
-			if plain, err = buildWorker(root, c, base); err != nil {
+			if plain, err = buildWorker(at, c, base); err != nil {
 				return err
 			}
 			simd = plain
 		case devMode:
 			dev := base
 			dev.SIMD = true
-			if plain, err = buildWorker(root, c, dev); err != nil {
+			if plain, err = buildWorker(at, c, dev); err != nil {
 				return err
 			}
 			simd = plain
 		default:
-			if plain, err = buildWorker(root, c, base); err != nil {
+			if plain, err = buildWorker(at, c, base); err != nil {
 				return err
 			}
 			withSIMD := base
 			withSIMD.OutputName, withSIMD.SIMD = w.Name+".simd", true
-			if simd, err = buildWorker(root, c, withSIMD); err != nil {
+			if simd, err = buildWorker(at, c, withSIMD); err != nil {
 				return err
 			}
 		}

@@ -108,8 +108,8 @@ func (w *defaultWasmBuilder) Build(dir string) (WasmOutput, error) {
 		cmd = execCommand("tinygo", args...)
 		cmd.Env = append(tinygo.GetEnv(), "GOOS=js", "GOARCH=wasm")
 	}
-	// Run from the project root so the package resolves against the project's
-	// go.mod: a library's Web Worker is built with the versions the app uses.
+	// dir is the project root for the project's own mains, and the library's module
+	// directory for a library's Web Worker (WebWorker.Dir).
 	cmd.Dir = dir
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return WasmOutput{}, fmt.Err("compilation failed: ", string(out), err)
