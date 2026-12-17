@@ -186,7 +186,8 @@ func libraryWorkers(root string, tc Toolchain) ([]WebWorker, error) {
 }
 
 // BuildWorkers builds every Web Worker of the project into the Compiler's FS, with the compiler
-// each main.go declares. TinyGo: in release twice, plain and SIMD, with content-hashed names; in
+// each main.go declares, linking the family the root declares in Fonts() (font.AppFamily): call it
+// after the root's assets are routed. TinyGo: in release twice, plain and SIMD, with content-hashed names; in
 // development once, with the SIMD target and -opt=2, as <name>.wasm (development machines have
 // SIMD). Go has no WebAssembly SIMD: built once (hashed in release). Both scripts of a Worker
 // point at its binaries.
@@ -204,7 +205,7 @@ func buildWorkers(root string, c *Compiler, devMode bool, workers []WebWorker) e
 		if w.Dir != "" {
 			at = w.Dir
 		}
-		base := WasmBuildOptions{Package: w.Package, OutputName: w.Name, Runtime: w.Runtime, Speed: true, HashName: !devMode}
+		base := WasmBuildOptions{Package: w.Package, OutputName: w.Name, Runtime: w.Runtime, Speed: true, HashName: !devMode, AppFamily: c.appFamily()}
 		var plain, simd string
 		var err error
 		switch {

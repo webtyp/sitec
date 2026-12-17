@@ -418,11 +418,12 @@ func buildPipeline(cfg BuildConfig, minify bool) (*Output, error) {
 		}
 	}
 
-	if err := c.BuildWorkers(); err != nil {
+	if err := c.RouteExtractedAssets(all); err != nil {
 		return nil, err
 	}
 
-	if err := c.RouteExtractedAssets(all); err != nil {
+	// After the routing: a Worker is linked with the family the root declares in Fonts().
+	if err := c.BuildWorkers(); err != nil {
 		return nil, err
 	}
 

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"webtyp.com/fmt"
+	"webtyp.com/font"
 	"webtyp.com/goesm"
 	"webtyp.com/js"
 	"webtyp.com/minify/v2"
@@ -50,6 +51,17 @@ type WasmBuildOptions struct {
 	Speed bool
 	// HashName hashes the content and uses it in the output name.
 	HashName bool
+	// AppFamily is the family the app declares in Fonts(), linked into the binary for
+	// font.AppFamily (-ldflags "-X font.AppFamilySymbol=<family>"); empty links nothing.
+	AppFamily font.Family
+}
+
+// linkFlags are the -ldflags of the build: the app's font family, when it declares one.
+func (o WasmBuildOptions) linkFlags() []string {
+	if o.AppFamily == "" {
+		return nil
+	}
+	return []string{"-ldflags", "-X " + font.AppFamilySymbol + "=" + string(o.AppFamily)}
 }
 
 type defaultWasmBuilder struct {
@@ -95,7 +107,8 @@ func (w *defaultWasmBuilder) Build(dir string) (WasmOutput, error) {
 
 	var cmd *exec.Cmd
 	if w.opts.Runtime == js.RuntimeGo {
-		cmd = execCommand("go", "build", "-o", tmpOutPath, w.opts.Package)
+		args := append(append([]string{"build"}, w.opts.linkFlags()...), "-o", tmpOutPath, w.opts.Package)
+		cmd = execCommand("go", args...)
 		cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm")
 	} else {
 		if _, err := tinygo.EnsureInstalled(); err != nil {
@@ -143,6 +156,7 @@ func (w *defaultWasmBuilder) tinyGoArgs(tmpOutDir, tmpOutPath string) ([]string,
 	// -no-debug: a shipped web binary is never a source-level debug target —
 	// DWARF info alone is the difference between ~99 KiB and ~456 KiB for a
 	// minimal binary.
+	args = append(args, w.opts.linkFlags()...)
 	return append(args, "-no-debug", "-o", tmpOutPath, w.opts.Package), nil
 }
 

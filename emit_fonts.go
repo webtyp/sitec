@@ -76,3 +76,10 @@ func (c *Compiler) setFonts(d font.Declaration) {
 	c.fonts = d
 	c.fontsMu.Unlock()
 }
+
+// appFamily is the family the root project declares in Fonts(), or empty.
+func (c *Compiler) appFamily() font.Family {
+	c.fontsMu.RLock()
+	defer c.fontsMu.RUnlock()
+	return c.fonts.Family()
+}

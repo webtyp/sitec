@@ -8,9 +8,9 @@ require (
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/css v0.4.42
 	webtyp.com/deploy v0.2.120
-	webtyp.com/dom v0.13.41
+	webtyp.com/dom v0.13.42
 	webtyp.com/fmt v1.0.5
-	webtyp.com/font v0.0.7
+	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.36
 	webtyp.com/image v0.1.30
@@ -19,8 +19,8 @@ require (
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.61
-	webtyp.com/router v0.5.26
+	webtyp.com/pwa v0.2.62
+	webtyp.com/router v0.5.27
 	webtyp.com/svg v0.3.45
 	webtyp.com/tinygo v1.0.2
 )
@@ -33,7 +33,7 @@ require (
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/await v0.1.2 // indirect
-	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.18 // indirect
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/country v0.0.2 // indirect
