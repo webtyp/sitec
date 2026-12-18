@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	imgmin "webtyp.com/image/min"
+	imgmin "webtyp.com/image/backend/min"
 	"webtyp.com/modfind"
 	"webtyp.com/sitec"
 )

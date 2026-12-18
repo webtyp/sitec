@@ -23,7 +23,7 @@ import (
 	"testing"
 	"webtyp.com/sitec"
 
-	imgmin "webtyp.com/image/min"
+	imgmin "webtyp.com/image/backend/min"
 )
 
 // B1 — Stale on-disk bytes must be overwritten by current in-memory minified bytes.

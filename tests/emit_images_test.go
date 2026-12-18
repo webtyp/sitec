@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	imgmin "webtyp.com/image/min"
+	imgmin "webtyp.com/image/backend/min"
 	"webtyp.com/router/backend/mock"
 	"webtyp.com/sitec"
 )

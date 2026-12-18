@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"webtyp.com/fmt"
-	"webtyp.com/image/favicon"
+	"webtyp.com/image/backend/favicon"
 	"webtyp.com/pwa"
 	pwabuild "webtyp.com/pwa/buildassets"
 )

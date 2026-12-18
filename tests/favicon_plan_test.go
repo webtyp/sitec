@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"webtyp.com/html"
-	"webtyp.com/image/favicon"
+	"webtyp.com/image/backend/favicon"
 	"webtyp.com/sitec"
 )
 

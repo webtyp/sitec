@@ -8,7 +8,7 @@ import (
 
 	"webtyp.com/artifacts"
 	"webtyp.com/fmt"
-	"webtyp.com/image/min"
+	"webtyp.com/image/backend/min"
 	"webtyp.com/js"
 	"webtyp.com/router/routescan"
 )

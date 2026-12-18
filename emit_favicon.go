@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"webtyp.com/fmt"
-	"webtyp.com/image/favicon"
+	"webtyp.com/image/backend/favicon"
 )
 
 func (c *Compiler) getFaviconFiles() []favicon.File {
