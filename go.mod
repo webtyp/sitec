@@ -12,14 +12,14 @@ require (
 	webtyp.com/fmt v1.0.5
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
-	webtyp.com/html v0.0.36
+	webtyp.com/html v0.0.42
 	webtyp.com/image v0.1.30
 	webtyp.com/js v0.1.12
 	webtyp.com/keyring v0.2.12
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.66
+	webtyp.com/pwa v0.2.67
 	webtyp.com/router v0.5.28
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
