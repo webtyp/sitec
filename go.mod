@@ -14,7 +14,7 @@ require (
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.42
 	webtyp.com/image v0.1.35
-	webtyp.com/js v0.1.12
+	webtyp.com/js v0.1.14
 	webtyp.com/keyring v0.2.12
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
