@@ -13,13 +13,13 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.42
-	webtyp.com/image v0.1.35
+	webtyp.com/image v0.1.36
 	webtyp.com/js v0.1.14
-	webtyp.com/keyring v0.2.12
+	webtyp.com/keyring v0.2.13
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.67
+	webtyp.com/pwa v0.2.68
 	webtyp.com/router v0.5.28
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
@@ -37,7 +37,7 @@ require (
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/country v0.0.6 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/device v0.1.4 // indirect
+	webtyp.com/device v0.1.5 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
