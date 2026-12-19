@@ -8,7 +8,7 @@ require (
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/css v0.4.44
 	webtyp.com/deploy v0.2.120
-	webtyp.com/dom v0.13.47
+	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.5
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
@@ -19,7 +19,7 @@ require (
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.68
+	webtyp.com/pwa v0.2.69
 	webtyp.com/router v0.5.28
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
