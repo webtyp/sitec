@@ -13,7 +13,7 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.42
-	webtyp.com/image v0.1.36
+	webtyp.com/image v0.1.37
 	webtyp.com/js v0.1.14
 	webtyp.com/keyring v0.2.13
 	webtyp.com/lang v0.1.25
@@ -32,6 +32,7 @@ require (
 	golang.org/x/image v0.45.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
+	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.20 // indirect
 	webtyp.com/context v0.0.23 // indirect
