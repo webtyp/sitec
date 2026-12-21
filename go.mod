@@ -13,14 +13,14 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.42
-	webtyp.com/image v0.1.37
+	webtyp.com/image v0.1.38
 	webtyp.com/js v0.1.14
 	webtyp.com/keyring v0.2.13
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.69
-	webtyp.com/router v0.5.28
+	webtyp.com/router v0.5.29
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
 )
@@ -47,5 +47,5 @@ require (
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/model v0.2.36 // indirect
-	webtyp.com/time v0.6.8 // indirect
+	webtyp.com/time v0.6.9 // indirect
 )
