@@ -15,7 +15,7 @@ require (
 	webtyp.com/html v0.0.42
 	webtyp.com/image v0.1.38
 	webtyp.com/js v0.1.14
-	webtyp.com/keyring v0.2.13
+	webtyp.com/keyring v0.2.14
 	webtyp.com/lang v0.1.25
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
