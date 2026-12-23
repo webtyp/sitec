@@ -20,7 +20,7 @@ require (
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.72
-	webtyp.com/router v0.5.29
+	webtyp.com/router v0.5.30
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
 )
@@ -34,7 +34,7 @@ require (
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
-	webtyp.com/color v0.1.20 // indirect
+	webtyp.com/color v0.1.21 // indirect
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/country v0.0.6 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
@@ -46,6 +46,6 @@ require (
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/model v0.2.36 // indirect
+	webtyp.com/model v0.2.38 // indirect
 	webtyp.com/time v0.6.9 // indirect
 )
