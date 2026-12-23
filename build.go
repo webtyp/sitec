@@ -10,6 +10,7 @@ import (
 	"webtyp.com/fmt"
 	"webtyp.com/image/backend/min"
 	"webtyp.com/js"
+	"webtyp.com/lang/langc"
 	"webtyp.com/router/routescan"
 )
 
@@ -421,6 +422,12 @@ func buildPipeline(cfg BuildConfig, minify bool) (*Output, error) {
 	if err := c.RouteExtractedAssets(all); err != nil {
 		return nil, err
 	}
+
+	// A built site ships its dictionary, as the development server does: without it every
+	// screen falls back to the English keys. Bundle only: a release never rewrites
+	// config/lang.json (gorelease builds from a clean tree).
+	c.SetTranslations(langc.New(e.discoverer(), cfg.Log))
+	c.refreshTranslations(false)
 
 	// After the routing: a Worker is linked with the family the root declares in Fonts().
 	if err := c.BuildWorkers(); err != nil {

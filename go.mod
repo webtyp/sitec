@@ -47,5 +47,6 @@ require (
 	webtyp.com/input v0.2.20 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/model v0.2.38 // indirect
+	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/time v0.6.9 // indirect
 )
