@@ -423,11 +423,14 @@ func buildPipeline(cfg BuildConfig, minify bool) (*Output, error) {
 		return nil, err
 	}
 
-	// A built site ships its dictionary, as the development server does: without it every
+	// A release ships its dictionary, as the development server does: without it every
 	// screen falls back to the English keys. Bundle only: a release never rewrites
-	// config/lang.json (gorelease builds from a clean tree).
-	c.SetTranslations(langc.New(e.discoverer(), cfg.Log))
-	c.refreshTranslations(false)
+	// config/lang.json (gorelease builds from a clean tree). ModeDev (apptest's stories)
+	// keeps the keys, which the stories match.
+	if cfg.Mode == ModeRelease {
+		c.SetTranslations(langc.New(e.discoverer(), cfg.Log))
+		c.refreshTranslations(false)
+	}
 
 	// After the routing: a Worker is linked with the family the root declares in Fonts().
 	if err := c.BuildWorkers(); err != nil {
