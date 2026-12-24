@@ -6,7 +6,7 @@ require (
 	golang.org/x/mod v0.41.0
 	webtyp.com/artifacts v0.1.20
 	webtyp.com/buildassets v0.0.1
-	webtyp.com/css v0.4.51
+	webtyp.com/css v0.4.52
 	webtyp.com/deploy v0.2.128
 	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.6
