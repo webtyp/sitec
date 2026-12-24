@@ -6,8 +6,8 @@ require (
 	golang.org/x/mod v0.41.0
 	webtyp.com/artifacts v0.1.20
 	webtyp.com/buildassets v0.0.1
-	webtyp.com/css v0.4.50
-	webtyp.com/deploy v0.2.127
+	webtyp.com/css v0.4.51
+	webtyp.com/deploy v0.2.128
 	webtyp.com/dom v0.13.48
 	webtyp.com/fmt v1.0.6
 	webtyp.com/font v0.0.8
@@ -16,10 +16,10 @@ require (
 	webtyp.com/image v0.1.40
 	webtyp.com/js v0.1.15
 	webtyp.com/keyring v0.2.17
-	webtyp.com/lang v0.1.29
+	webtyp.com/lang v0.1.30
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.12
-	webtyp.com/pwa v0.2.75
+	webtyp.com/pwa v0.2.76
 	webtyp.com/router v0.5.31
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
@@ -34,9 +34,9 @@ require (
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
-	webtyp.com/color v0.1.25 // indirect
+	webtyp.com/color v0.1.26 // indirect
 	webtyp.com/context v0.0.23 // indirect
-	webtyp.com/country v0.0.9 // indirect
+	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.7 // indirect
 	webtyp.com/escape v0.1.0 // indirect
@@ -44,7 +44,7 @@ require (
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
-	webtyp.com/input v0.2.23 // indirect
+	webtyp.com/input v0.2.24 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/model v0.2.38 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
