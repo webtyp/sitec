@@ -19,7 +19,7 @@ require (
 	webtyp.com/lang v0.1.30
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.12
-	webtyp.com/pwa v0.2.76
+	webtyp.com/pwa v0.2.77
 	webtyp.com/router v0.5.31
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
