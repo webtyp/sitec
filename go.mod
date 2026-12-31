@@ -21,7 +21,7 @@ require (
 	webtyp.com/modfind v0.0.12
 	webtyp.com/pwa v0.3.4
 	webtyp.com/router v0.5.33
-	webtyp.com/svg v0.3.56
+	webtyp.com/svg v0.3.57
 	webtyp.com/tinygo v1.0.2
 )
 
