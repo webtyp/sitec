@@ -116,6 +116,33 @@ func TestFonts_CopyAndFontFaceCSS(t *testing.T) {
 	}
 }
 
+// A project served from memory reads its faces from memory, and nothing lands on the disk. Dir() may be
+// absolute: the demo of a module declares the faces that ship with webtyp.com/font.
+func TestFonts_ServedFromMemoryWithAbsoluteDir(t *testing.T) {
+	root, faces := t.TempDir(), t.TempDir()
+	writeFaceFiles(t, faces, "Roboto", nil)
+	t.Chdir(root)
+
+	am := sitec.NewCompiler(&sitec.Config{RootDir: root, OutputDir: "web/public"})
+	am.SetFS(sitec.NewMemFS())
+	d := font.Declare("Roboto", faces)
+	am.SetSSRExtractor(&fontsExtractor{assets: &sitec.Assets{ModuleName: "app", IsRoot: true, Fonts: d}})
+	if err := am.ReloadSSRModule(root); err != nil {
+		t.Fatal(err)
+	}
+
+	for s := font.Regular; s <= font.BoldItalic; s++ {
+		name := d.Family().Face(s) + ".ttf"
+		b, mediatype, ok := am.Read("/" + name)
+		if !ok || string(b) != "ttf-"+name || mediatype != "font/ttf" {
+			t.Errorf("Read(/%s) = %q %q %v, want the face as font/ttf", name, b, mediatype, ok)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, "web")); !os.IsNotExist(err) {
+		t.Error("serving from memory must not write files in the project")
+	}
+}
+
 func TestFonts_MissingFaceErrors(t *testing.T) {
 	root := t.TempDir()
 	out := t.TempDir()

@@ -1,59 +1,51 @@
 package sitec
 
 import (
+	"bytes"
 	"fmt"
-	"io"
 	"os"
+	"path"
 	"path/filepath"
 
 	"webtyp.com/font"
 )
 
-// copyDeclaredFonts copies the four faces of d from RootDir/<Dir()> into OutputDir.
-// Skips a face when the destination exists and is not older than the source.
-// A missing source face is an error that names the file.
-func (c *Compiler) copyDeclaredFonts(d font.Declaration) error {
-	if d.Family() == "" {
-		return nil
-	}
-	if err := os.MkdirAll(c.OutputDir, 0755); err != nil {
-		return err
+const mediaTypeTTF = "font/ttf"
+
+// writeDeclaredFonts writes the four faces of d at the root of the site, through the compiler's FS: a
+// project served from memory gets them in memory, never as files. A relative Dir() hangs from RootDir. A
+// face this compiler already wrote with the same bytes is not written again. A missing face is an error
+// that names the file. c.mu must be held.
+func (c *Compiler) writeDeclaredFonts(d font.Declaration) error {
+	dir := d.Dir()
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(c.RootDir, dir)
 	}
 	for s := font.Regular; s <= font.BoldItalic; s++ {
 		name := d.Family().Face(s) + ".ttf"
-		src := filepath.Join(c.RootDir, d.Dir(), name)
-		dst := filepath.Join(c.OutputDir, name)
-		if err := copyFileIfStale(src, dst); err != nil {
+		face, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			return fmt.Errorf("font face %s: %w", name, err)
+		}
+		if c.alreadyWritten(name, face) {
+			continue
+		}
+		if err := c.writeLocked(name, face, mediaTypeTTF); err != nil {
 			return fmt.Errorf("font face %s: %w", name, err)
 		}
 	}
 	return nil
 }
 
-func copyFileIfStale(src, dst string) error {
-	srcInfo, err := os.Stat(src)
-	if err != nil {
-		return err
-	}
-	if dstInfo, err := os.Stat(dst); err == nil {
-		if !srcInfo.ModTime().After(dstInfo.ModTime()) {
-			return nil
+// alreadyWritten says whether the last direct artifact at outPath has these bytes. c.mu must be held.
+func (c *Compiler) alreadyWritten(outPath string, content []byte) bool {
+	at := path.Join("/", outPath)
+	for i := len(c.directArtifacts) - 1; i >= 0; i-- {
+		if c.directArtifacts[i].Path == at {
+			return bytes.Equal(c.directArtifacts[i].Content, content)
 		}
 	}
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		return err
-	}
-	return out.Close()
+	return false
 }
 
 // fontOutputPaths returns the four destination paths for the current root fonts, or nil.

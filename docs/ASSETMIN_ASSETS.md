@@ -25,7 +25,7 @@
 
 ## Fonts (`.ttf` faces)
 - **Source**: `Fonts() font.Declaration` from the **root** module only (extracted by `webtyp/ssr` from `fonts.go`).
-- **Processing**: The four faces (`Family.Face(Style) + ".ttf"`) are copied from `RootDir/<Dir()>` into `OutputDir` when missing or stale. Missing face → hard error naming the file.
+- **Processing**: The four faces (`Family.Face(Style) + ".ttf"`) are written at the root of the site through the compiler's `FS` (in memory when the daemon serves from memory), read from `Dir()` (relative to `RootDir`, or absolute). Missing face → hard error naming the file.
 - **CSS**: `css.FontFaces(d, AssetsURLPrefix)` is injected into `style.css` as dynamic content (`format("truetype")`, `font-display: swap`).
 - **Not** registered as a concatenating asset handler and **not** in `SupportedExtensions()` — binaries must not enter the text merger. Hot-reload of `.ttf` bytes is deliberately unsupported; edit `fonts.go` to re-extract the declaration.
 - Non-root modules that declare `Fonts()` are ignored with a log warning (same single-override rule as `RootCSS()`).

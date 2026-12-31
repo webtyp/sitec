@@ -62,7 +62,7 @@ func (c *Compiler) routeAssets(a *Assets, isRoot, isFramework bool) error {
 
 	if a.Fonts.Family() != "" {
 		if isRoot {
-			if err := c.copyDeclaredFonts(a.Fonts); err != nil {
+			if err := c.writeDeclaredFonts(a.Fonts); err != nil {
 				return err
 			}
 			c.setFonts(a.Fonts)
