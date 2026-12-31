@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	golang.org/x/mod v0.41.0
-	webtyp.com/artifacts v0.1.26
+	webtyp.com/artifacts v0.1.27
 	webtyp.com/buildassets v0.0.1
 	webtyp.com/css v0.4.54
 	webtyp.com/deploy v0.2.128
@@ -12,15 +12,15 @@ require (
 	webtyp.com/fmt v1.0.6
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
-	webtyp.com/html v0.0.42
-	webtyp.com/image v0.1.42
+	webtyp.com/html v0.0.45
+	webtyp.com/image v0.1.43
 	webtyp.com/js v0.1.15
 	webtyp.com/keyring v0.2.20
 	webtyp.com/lang v0.1.30
 	webtyp.com/minify/v2 v2.25.1
 	webtyp.com/modfind v0.0.12
-	webtyp.com/pwa v0.3.3
-	webtyp.com/router v0.5.32
+	webtyp.com/pwa v0.3.4
+	webtyp.com/router v0.5.33
 	webtyp.com/svg v0.3.56
 	webtyp.com/tinygo v1.0.2
 )
@@ -49,6 +49,6 @@ require (
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/model v0.3.2 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/time v0.6.10 // indirect
+	webtyp.com/time v0.7.1 // indirect
 	webtyp.com/widget v0.6.62 // indirect
 )
