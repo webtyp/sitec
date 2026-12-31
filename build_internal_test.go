@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"webtyp.com/artifacts"
+	artifactsbuild "webtyp.com/artifacts/buildassets"
 )
 
 func TestPlaceLargeFiles_CopiesWhenLinkFails(t *testing.T) {
@@ -25,7 +25,7 @@ func TestPlaceLargeFiles_CopiesWhenLinkFails(t *testing.T) {
 	t.Cleanup(func() { linkFile = os.Link })
 
 	out := filepath.Join(dir, "out")
-	err := placeLargeFiles(out, []artifacts.LocalFile{{URL: "/artifacts/model.v1.bin", Path: src}})
+	err := placeLargeFiles(out, []artifactsbuild.LocalFile{{URL: "/artifacts/model.v1.bin", Path: src}})
 	if err != nil {
 		t.Fatalf("placeLargeFiles: %v", err)
 	}

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"webtyp.com/artifacts"
+	artifactsbuild "webtyp.com/artifacts/buildassets"
 )
 
 // Hashing hundreds of MB on every SSR change would stall the daemon: the manifest is measured
@@ -22,7 +23,7 @@ func TestCompiler_ManifestCachedUntilFileChanges(t *testing.T) {
 	}
 	calls := 0
 	orig := buildManifest
-	buildManifest = func(r string, s []artifacts.Source) (artifacts.Manifest, []artifacts.LocalFile, error) {
+	buildManifest = func(r string, s []artifacts.Source) (artifacts.Manifest, []artifactsbuild.LocalFile, error) {
 		calls++
 		return orig(r, s)
 	}

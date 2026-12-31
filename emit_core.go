@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"webtyp.com/artifacts"
+	artifactsbuild "webtyp.com/artifacts/buildassets"
 	twcss "webtyp.com/css"
 	"webtyp.com/fmt"
 	"webtyp.com/font"
@@ -139,12 +140,12 @@ type Compiler struct {
 	moduleSprites       map[string]*sprite.Sprite
 	spriteMu            sync.RWMutex
 	fontsMu             sync.RWMutex
-	fonts               font.Declaration      // root module only; zero-value = none
-	site                *Site                 // declarado por el raíz via RenderSite(); nil = el proyecto es una aplicación
-	pwa                 *pwa.Config           // declarado por PWA(); nil = no declarado
-	artifactSources     []artifacts.Source    // declarado por ArtifactSources(); solo el raíz
-	large               []artifacts.LocalFile // los archivos de artifactSources: URL → ruta en disco
-	largeKey            string                // tamaño y fecha de cada archivo al medirlos (large.go)
+	fonts               font.Declaration           // root module only; zero-value = none
+	site                *Site                      // declarado por el raíz via RenderSite(); nil = el proyecto es una aplicación
+	pwa                 *pwa.Config                // declarado por PWA(); nil = no declarado
+	artifactSources     []artifacts.Source         // declarado por ArtifactSources(); solo el raíz
+	large               []artifactsbuild.LocalFile // los archivos de artifactSources: URL → ruta en disco
+	largeKey            string                     // tamaño y fecha de cada archivo al medirlos (large.go)
 	faviconFiles        []favicon.File
 	faviconMu           sync.RWMutex
 	noLogoHinted        bool // the notice of an app without an icon was already said; guarded by faviconMu

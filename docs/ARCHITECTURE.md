@@ -214,7 +214,7 @@ caches) with `ArtifactSources() []artifacts.Source` in its root package (`!wasm`
 next to `PWA()` (D-PWA-15):
 
 1. Extraction brings the sources to `Compiler.artifactSources` (root only).
-2. `artifacts.BuildManifest` measures each file — size and SHA-256, streamed,
+2. `artifacts/buildassets.BuildManifest` measures each file — size and SHA-256, streamed,
    never held in memory — and `/artifacts.json` is written into the shell
    (precached like any shell file).
 3. `Build` places each file at its URL under `/artifacts/` with a hard link,

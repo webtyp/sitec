@@ -6,11 +6,12 @@ import (
 	"strings"
 
 	"webtyp.com/artifacts"
+	artifactsbuild "webtyp.com/artifacts/buildassets"
 	"webtyp.com/fmt"
 )
 
-// buildManifest is artifacts.BuildManifest; a variable so a test can count the hashing.
-var buildManifest = artifacts.BuildManifest
+// buildManifest is artifactsbuild.BuildManifest; a variable so a test can count the hashing.
+var buildManifest = artifactsbuild.BuildManifest
 
 // emitArtifacts (called by RouteExtractedAssets, c.mu held) writes /artifacts.json for the root's ArtifactSources() and remembers where each
 // declared file is on disk. It measures the files (SHA-256 of hundreds of MB) only when one of
@@ -62,4 +63,4 @@ func (c *Compiler) LargeFile(url string) (path string, ok bool) {
 }
 
 // LargeFiles returns the declared artifacts with their path on disk.
-func (c *Compiler) LargeFiles() []artifacts.LocalFile { return c.large }
+func (c *Compiler) LargeFiles() []artifactsbuild.LocalFile { return c.large }

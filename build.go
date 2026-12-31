@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"webtyp.com/artifacts"
+	artifactsbuild "webtyp.com/artifacts/buildassets"
 	"webtyp.com/fmt"
 	"webtyp.com/image/backend/min"
 	"webtyp.com/js"
@@ -148,7 +148,7 @@ type Output struct {
 	c      *Compiler
 	routes []routescan.Decl
 	arts   []Artifact
-	large  []artifacts.LocalFile
+	large  []artifactsbuild.LocalFile
 }
 
 // Routes returns the routes the project declared in config/routes.go, in
@@ -176,7 +176,7 @@ func (s *Output) Artifacts() []Artifact {
 
 // LargeFiles returns the declared artifacts this build places under pwa.ArtifactsDir, with the
 // path of each on disk. They are never part of Artifacts(): they are too large to hold in memory.
-func (s *Output) LargeFiles() []artifacts.LocalFile {
+func (s *Output) LargeFiles() []artifactsbuild.LocalFile {
 	if s == nil {
 		return nil
 	}
@@ -304,7 +304,7 @@ var linkFile = os.Link
 
 // placeLargeFiles puts each declared artifact at its URL under outPath: a hard link, or a streamed
 // copy when linking fails (another filesystem, Windows without the permission). Never read whole.
-func placeLargeFiles(outPath string, files []artifacts.LocalFile) error {
+func placeLargeFiles(outPath string, files []artifactsbuild.LocalFile) error {
 	for _, f := range files {
 		dest := filepath.Join(outPath, filepath.FromSlash(strings.TrimPrefix(f.URL, "/")))
 		if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
