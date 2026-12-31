@@ -13,12 +13,12 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/goesm v0.1.3
 	webtyp.com/html v0.0.46
-	webtyp.com/image v0.1.45
+	webtyp.com/image v0.1.46
 	webtyp.com/js v0.1.15
 	webtyp.com/keyring v0.2.20
 	webtyp.com/lang v0.1.31
 	webtyp.com/minify/v2 v2.25.1
-	webtyp.com/modfind v0.0.12
+	webtyp.com/modfind v0.0.13
 	webtyp.com/pwa v0.3.6
 	webtyp.com/router v0.5.34
 	webtyp.com/svg v0.3.59
